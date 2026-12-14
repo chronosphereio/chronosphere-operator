@@ -81,11 +81,11 @@ test-e2e:
 
 .PHONY: lint
 lint: golangci-lint ## Run golangci-lint linter
-	$(GOLANGCI_LINT) run
+	GOTOOLCHAIN=$(TOOLS_GOTOOLCHAIN) $(GOLANGCI_LINT) run
 
 .PHONY: lint-fix
 lint-fix: golangci-lint ## Run golangci-lint linter and perform fixes
-	$(GOLANGCI_LINT) run --fix
+	GOTOOLCHAIN=$(TOOLS_GOTOOLCHAIN) $(GOLANGCI_LINT) run --fix
 
 ##@ Build
 
@@ -163,7 +163,7 @@ $(LOCALBIN):
 
 ## Tool Binaries
 KUBECTL ?= kubectl
-KUSTOMIZE ?= /opt/homebrew/bin/kustomize#$(LOCALBIN)/kustomize-$(KUSTOMIZE_VERSION)
+KUSTOMIZE ?= $(LOCALBIN)/kustomize-$(KUSTOMIZE_VERSION)
 CONTROLLER_GEN ?= $(LOCALBIN)/controller-gen-$(CONTROLLER_TOOLS_VERSION)
 ENVTEST ?= $(LOCALBIN)/setup-envtest-$(ENVTEST_VERSION)
 GOLANGCI_LINT = $(LOCALBIN)/golangci-lint-$(GOLANGCI_LINT_VERSION)
@@ -172,9 +172,15 @@ SWAGGER ?= $(LOCALBIN)/swagger-$(SWAGGER_VERSION)
 ## Tool Versions
 KUSTOMIZE_VERSION ?= v5.4.1
 CONTROLLER_TOOLS_VERSION ?= v0.15.0
-ENVTEST_VERSION ?= release-0.18
+ENVTEST_VERSION ?= release-0.19
 GOLANGCI_LINT_VERSION ?= v1.57.2
 SWAGGER_VERSION ?= v0.30.5
+
+## Go release the tools are built and golangci-lint runs with. controller-gen v0.15.0,
+## go-swagger v0.30.5 and golangci-lint v1.57.2 depend on a golang.org/x/tools that newer
+## Go releases cannot compile. Before Go 1.24 the linker adds the LC_UUID load command
+## that macOS 26 requires only with -B gobuildid.
+TOOLS_GOTOOLCHAIN ?= go1.22.12
 
 .PHONY: kustomize
 kustomize: $(KUSTOMIZE) ## Download kustomize locally if necessary.
@@ -198,8 +204,6 @@ $(GOLANGCI_LINT): $(LOCALBIN)
 
 .PHONY: swagger-bin
 swagger-bin: $(SWAGGER) ## Download go-swagger locally if necessary.
-# go-swagger v0.30.5 depends on a golang.org/x/tools that newer Go releases cannot compile.
-$(SWAGGER): export GOTOOLCHAIN = go1.22.12
 $(SWAGGER): $(LOCALBIN)
 	$(call go-install-tool,$(SWAGGER),github.com/go-swagger/go-swagger/cmd/swagger,$(SWAGGER_VERSION))
 
@@ -212,7 +216,7 @@ define go-install-tool
 set -e; \
 package=$(2)@$(3) ;\
 echo "Downloading $${package}" ;\
-GOBIN=$(LOCALBIN) go install $${package} ;\
+GOTOOLCHAIN=$(TOOLS_GOTOOLCHAIN) GOBIN=$(LOCALBIN) go install -ldflags='-B gobuildid' $${package} ;\
 mv "$$(echo "$(1)" | sed "s/-$(3)$$//")" $(1) ;\
 }
 endef
