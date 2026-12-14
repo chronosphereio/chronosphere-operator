@@ -4,9 +4,31 @@ import (
 	"chronosphere.io/chronosphere-operator/chronosphere_client"
 	"github.com/go-openapi/errors"
 	httptransport "github.com/go-openapi/runtime/client"
+	"maps"
 	"net/http"
 	"os"
+	"sigs.k8s.io/controller-runtime/pkg/builder"
+	"sigs.k8s.io/controller-runtime/pkg/event"
+	"sigs.k8s.io/controller-runtime/pkg/predicate"
+	"slices"
 )
+
+// ignoreStatusWrites drops updates that change only the status. A failed
+// reconcile writes its error there, and an error that differs on every
+// attempt would otherwise retry in a tight loop instead of backing off.
+// This relies on a reconcile that applies a change returning an error when it
+// cannot save the status.
+var ignoreStatusWrites = builder.WithPredicates(predicate.Funcs{UpdateFunc: reconcileOnUpdate})
+
+func reconcileOnUpdate(e event.UpdateEvent) bool {
+	before, after := e.ObjectOld, e.ObjectNew
+	return before.GetResourceVersion() == after.GetResourceVersion() ||
+		before.GetGeneration() != after.GetGeneration() ||
+		before.GetDeletionTimestamp().IsZero() != after.GetDeletionTimestamp().IsZero() ||
+		!slices.Equal(before.GetFinalizers(), after.GetFinalizers()) ||
+		!maps.Equal(before.GetLabels(), after.GetLabels()) ||
+		!maps.Equal(before.GetAnnotations(), after.GetAnnotations())
+}
 
 func GetChronosphereClient() (chronosphere_client.ChronosphereClient, error) {
 	gatewayAddress := os.Getenv("GATEWAY_ADDRESS")

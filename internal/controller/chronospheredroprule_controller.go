@@ -107,7 +107,7 @@ func (r *ChronosphereDropRuleReconciler) Reconcile(ctx context.Context, req ctrl
 // SetupWithManager sets up the controller with the Manager.
 func (r *ChronosphereDropRuleReconciler) SetupWithManager(mgr ctrl.Manager) error {
 	return ctrl.NewControllerManagedBy(mgr).
-		For(&monitoringv1alpha1.ChronosphereDropRule{}).
+		For(&monitoringv1alpha1.ChronosphereDropRule{}, ignoreStatusWrites).
 		Complete(r)
 }
 
@@ -215,7 +215,9 @@ func (r *ChronosphereDropRuleReconciler) createExternalDependency(obj *monitorin
 		Message:                 "Successfully created ChronosphereDropRule with slug: " + obj.Spec.Slug,
 		LastProcessedGeneration: obj.ObjectMeta.Generation,
 	}
-	_ = r.Status().Update(ctx, obj)
+	if err := r.Status().Update(ctx, obj); err != nil {
+		return err
+	}
 
 	return nil
 }

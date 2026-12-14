@@ -18,6 +18,7 @@ package controller
 
 import (
 	"context"
+	"net/http"
 
 	. "github.com/onsi/ginkgo/v2"
 	. "github.com/onsi/gomega"
@@ -79,6 +80,63 @@ var _ = Describe("ChronosphereResourcePools Controller", func() {
 			Expect(err).NotTo(HaveOccurred())
 			// TODO(user): Add more specific assertions depending on your controller's reconciliation logic.
 			// Example: If you expect a certain status condition after reconciliation, verify it here.
+		})
+	})
+
+	Context("When the Config API rejects the change", func() {
+		ctx := context.Background()
+		key := types.NamespacedName{Name: "rejected-resource-pools", Namespace: "default"}
+		reconciler := func() *ChronosphereResourcePoolsReconciler {
+			return &ChronosphereResourcePoolsReconciler{Client: k8sClient, Scheme: k8sClient.Scheme()}
+		}
+		status := func() monitoringv1alpha1.ChronosphereResourcePoolsStatus {
+			var obj monitoringv1alpha1.ChronosphereResourcePools
+			Expect(k8sClient.Get(ctx, key, &obj)).To(Succeed())
+			return obj.Status
+		}
+
+		BeforeEach(func() {
+			Expect(k8sClient.Create(ctx, &monitoringv1alpha1.ChronosphereResourcePools{
+				ObjectMeta: metav1.ObjectMeta{Name: key.Name, Namespace: key.Namespace},
+			})).To(Succeed())
+		})
+
+		AfterEach(func() {
+			configAPI.clearReject()
+			var obj monitoringv1alpha1.ChronosphereResourcePools
+			if err := k8sClient.Get(ctx, key, &obj); err == nil {
+				Expect(k8sClient.Delete(ctx, &obj)).To(Succeed())
+				_, err := reconciler().Reconcile(ctx, reconcile.Request{NamespacedName: key})
+				Expect(err).NotTo(HaveOccurred())
+			}
+			Eventually(func() bool {
+				return errors.IsNotFound(k8sClient.Get(ctx, key, &monitoringv1alpha1.ChronosphereResourcePools{}))
+			}).Should(BeTrue())
+		})
+
+		It("reports a rejected update in the status", func() {
+			configAPI.reject(http.StatusBadRequest, "invalid allocation")
+			_, err := reconciler().Reconcile(ctx, reconcile.Request{NamespacedName: key})
+			Expect(err).To(HaveOccurred())
+			Expect(configAPI.lastRequest().Method).To(Equal(http.MethodPut))
+			Expect(configAPI.lastRequest().Path).To(Equal("/api/v1/config/resource-pools"))
+			Expect(status().State).To(Equal("Failed"))
+			Expect(status().Message).To(ContainSubstring("invalid allocation"))
+		})
+
+		It("reports a rejected delete in the status", func() {
+			_, err := reconciler().Reconcile(ctx, reconcile.Request{NamespacedName: key})
+			Expect(err).NotTo(HaveOccurred())
+			var obj monitoringv1alpha1.ChronosphereResourcePools
+			Expect(k8sClient.Get(ctx, key, &obj)).To(Succeed())
+			Expect(k8sClient.Delete(ctx, &obj)).To(Succeed())
+
+			configAPI.reject(http.StatusBadRequest, "resource pools in use")
+			_, err = reconciler().Reconcile(ctx, reconcile.Request{NamespacedName: key})
+			Expect(err).To(HaveOccurred())
+			Expect(configAPI.lastRequest().Method).To(Equal(http.MethodDelete))
+			Expect(status().State).To(Equal("Failed"))
+			Expect(status().Message).To(ContainSubstring("resource pools in use"))
 		})
 	})
 })
