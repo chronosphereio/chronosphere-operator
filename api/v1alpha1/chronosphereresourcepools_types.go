@@ -25,6 +25,7 @@ import (
 // NOTE: json tags are required.  Any new fields you add must have json tags for the fields to be serialized.
 
 // ChronosphereResourcePoolsSpec defines the desired state of ChronosphereResourcePools
+// +kubebuilder:object:generate=false
 type ChronosphereResourcePoolsSpec models.Configv1ResourcePools
 
 // ChronosphereResourcePoolsStatus defines the observed state of ChronosphereResourcePools

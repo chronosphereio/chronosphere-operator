@@ -25,6 +25,7 @@ import (
 // NOTE: json tags are required.  Any new fields you add must have json tags for the fields to be serialized.
 
 // ChronosphereMappingRuleSpec defines the desired state of ChronosphereMappingRule
+// +kubebuilder:object:generate=false
 type ChronosphereMappingRuleSpec models.Configv1MappingRule
 
 // ChronosphereMappingRuleStatus defines the observed state of ChronosphereMappingRule

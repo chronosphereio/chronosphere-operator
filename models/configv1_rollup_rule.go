@@ -58,9 +58,6 @@ type Configv1RollupRule struct {
 	// label policy
 	LabelPolicy *Configv1RollupRuleLabelPolicy `json:"label_policy,omitempty"`
 
-	// label replace
-	
-
 	// Name of the new metric created as a result of the rollup.
 	MetricName string `json:"metric_name,omitempty"`
 

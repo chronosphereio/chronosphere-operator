@@ -52,33 +52,15 @@ manifests: controller-gen ## Generate WebhookConfiguration, ClusterRole and Cust
 generate: controller-gen ## Generate code containing DeepCopy, DeepCopyInto, and DeepCopyObject method implementations.
 	$(CONTROLLER_GEN) object:headerFile="hack/boilerplate.go.txt" paths="./..."
 
-# replace any `(*in).DeepCopyInto(*out)` with `**out = **in`
-	sed -i '' 's/(\*in).DeepCopyInto(\*out)/**out = **in/g' api/v1alpha1/zz_generated.deepcopy.go
-	sed -i '' 's/in\.DeepCopyInto(out)/out = in/g' api/v1alpha1/zz_generated.deepcopy.go
-
-#swagger generate client \                                                                                                                                                                                                               ─╯
- # --default-scheme=https \
- # --name=chronosphere-client \
- # --spec=swagger/swagger.json \
- # --client-package=chronosphere-client
 .PHONY: swagger
-swagger: ## Generate the client for the Chronosphere API.
-#	replace any "format": "date-time", with string in swagger/swagger.json
-	sed -i '' 's/"format": "date-time"/"type": "string"/g' swagger/swagger.json
-
-	swagger generate client \
+swagger: swagger-bin ## Generate the client for the Chronosphere API from swagger/swagger.json.
+	jq -f hack/swagger-transform.jq swagger/swagger.json > $(LOCALBIN)/swagger-generate.json
+	rm -rf chronosphere_client models
+	$(SWAGGER) generate client \
 		--default-scheme=https \
 		--name=chronosphere-client \
-		--spec=swagger/swagger.json \
+		--spec=$(LOCALBIN)/swagger-generate.json \
 		--client-package=chronosphere-client
-
-# swagger incorrectly thinks some things are required when they are not
-# need to sed all fiiles in the models directory to look for json bindings withiout omitempty
-	sed -i '' 's/`json:"\([^,]*\)"`/`json:"\1,omitempty"`/g' models/*.go
-
-# label_replace is deprecated & needs to be removed from the generated configv1_rollup_rule.go
-# LabelReplace RollupRuleLabelReplace `json:"label_replace,omitempty"`
-	sed -i '' 's/LabelReplace RollupRuleLabelReplace `json:"label_replace,omitempty"`//g' models/configv1_rollup_rule.go
 
 .PHONY: fmt
 fmt: ## Run go fmt against code.
@@ -185,12 +167,14 @@ KUSTOMIZE ?= /opt/homebrew/bin/kustomize#$(LOCALBIN)/kustomize-$(KUSTOMIZE_VERSI
 CONTROLLER_GEN ?= $(LOCALBIN)/controller-gen-$(CONTROLLER_TOOLS_VERSION)
 ENVTEST ?= $(LOCALBIN)/setup-envtest-$(ENVTEST_VERSION)
 GOLANGCI_LINT = $(LOCALBIN)/golangci-lint-$(GOLANGCI_LINT_VERSION)
+SWAGGER ?= $(LOCALBIN)/swagger-$(SWAGGER_VERSION)
 
 ## Tool Versions
 KUSTOMIZE_VERSION ?= v5.4.1
 CONTROLLER_TOOLS_VERSION ?= v0.15.0
 ENVTEST_VERSION ?= release-0.18
 GOLANGCI_LINT_VERSION ?= v1.57.2
+SWAGGER_VERSION ?= v0.30.5
 
 .PHONY: kustomize
 kustomize: $(KUSTOMIZE) ## Download kustomize locally if necessary.
@@ -211,6 +195,13 @@ $(ENVTEST): $(LOCALBIN)
 golangci-lint: $(GOLANGCI_LINT) ## Download golangci-lint locally if necessary.
 $(GOLANGCI_LINT): $(LOCALBIN)
 	$(call go-install-tool,$(GOLANGCI_LINT),github.com/golangci/golangci-lint/cmd/golangci-lint,${GOLANGCI_LINT_VERSION})
+
+.PHONY: swagger-bin
+swagger-bin: $(SWAGGER) ## Download go-swagger locally if necessary.
+# go-swagger v0.30.5 depends on a golang.org/x/tools that newer Go releases cannot compile.
+$(SWAGGER): export GOTOOLCHAIN = go1.22.12
+$(SWAGGER): $(LOCALBIN)
+	$(call go-install-tool,$(SWAGGER),github.com/go-swagger/go-swagger/cmd/swagger,$(SWAGGER_VERSION))
 
 # go-install-tool will 'go install' any package with custom target and name of binary, if it doesn't exist
 # $1 - target path with name of binary (ideally with version)

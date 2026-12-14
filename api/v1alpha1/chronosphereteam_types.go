@@ -25,6 +25,7 @@ import (
 // NOTE: json tags are required.  Any new fields you add must have json tags for the fields to be serialized.
 
 // ChronosphereTeamSpec defines the desired state of ChronosphereTeam
+// +kubebuilder:object:generate=false
 type ChronosphereTeamSpec models.Configv1Team
 
 // ChronosphereTeamStatus defines the observed state of ChronosphereTeam
