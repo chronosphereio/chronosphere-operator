@@ -47,46 +47,51 @@ spec:
                 type: string
               discard:
                 description: |-
-                  If set, enables the "discard" integration which simply discards all
-                  notifications. Cannot set if another integration is set.
+                  If `true`, enables the `discard` integration, which discards all
+                  notifications. Cannot be set if another integration is set.
                 type: boolean
               email:
                 description: email
                 properties:
                   html:
-                    description: Optional HTML body of the email.
+                    description: The body of the email to send, in HTML format.
                     type: string
                   text:
-                    description: Optional text body of the email.
+                    description: The body of the email to send, in plain text format.
                     type: string
                   to:
-                    description: Required email address to send notifications to.
+                    description: |-
+                      The email address to send notifications to. Required if including an
+                      `email` object in your request body.
                     type: string
                 type: object
               name:
-                description: Required name of the Notifier. May be modified after
+                description: The name of the Notifier. You can modify this value after
                   the Notifier is created.
                 type: string
               ops_genie:
                 description: ops genie
                 properties:
                   api_key:
-                    description: Required OpsGenie API key.
+                    description: |-
+                      Your Opsgenie API key. Required if including an `ops_genie` object in your
+                      request body.
                     type: string
                   api_url:
                     description: |-
-                      Required OpsGenie API URL to send requests to, e.g.
-                      "https://api.opsgenie.com/".
+                      The Opsgenie API URL to send requests to. Required if including an
+                      `ops_genie` object in your request body.
+                      Example: https://api.opsgenie.com/
                     type: string
                   description:
-                    description: Description of the alert.
+                    description: A description of the alert.
                     type: string
                   details:
                     additionalProperties:
                       type: string
                     description: |-
-                      A set of arbitrary key/value pairs that provide further detail about the
-                      alert.
+                      A set of key/value pairs with additional information about the alert. These
+                      key/value pairs can include any arbitrary data.
                     type: object
                   http_config:
                     description: http config
@@ -102,31 +107,32 @@ spec:
                             type: string
                         type: object
                       bearer_token:
-                        description: Bearer token authentication. Cannot be set if
-                          basic_auth is set.
+                        description: Sets a token for bearer authentication. Cannot
+                          be set if `basic_auth` is set.
                         type: string
                       proxy_url:
                         description: |-
-                          Optional proxy URL.
-                          DEPRECATED: Custom proxies are unsupported.
+                          Your proxy URL. (This parameter is deprecated, and custom proxies are
+                          unsupported.)
                         type: string
                       tls_config:
                         description: tls config
                         properties:
                           insecure_skip_verify:
-                            description: Disables validation of the server certificate.
+                            description: If `true`, disables validation of the server
+                              certificate.
                             type: boolean
                         type: object
                     type: object
                   message:
-                    description: Alert text.
+                    description: The alert text.
                     type: string
                   note:
-                    description: Additional alert note.
+                    description: A note about the alert.
                     type: string
                   priority:
-                    description: Priority level of alert. Possible values are P1,
-                      P2, P3, P4, and P5.
+                    description: The priority level of alert. Possible values are
+                      `P1`, `P2`, `P3`, `P4`, and `P5`.
                     type: string
                   responders:
                     description: List of responders responsible for notifications.
@@ -138,19 +144,19 @@ spec:
                         swagger:model OpsGenieConfigResponder
                       properties:
                         id:
-                          description: ID of the responder. Cannot be set if name
-                            or username are set.
+                          description: The ID of the responder. Cannot be set if `name`
+                            or `username` are set.
                           type: string
                         name:
-                          description: Name of the responder. Cannot be set if id
-                            or username are set.
+                          description: The name of the responder. Cannot be set if
+                            `id` or `username` are set.
                           type: string
                         responder_type:
                           description: responder type
                           type: string
                         username:
-                          description: Username of the responder. Cannot be set if
-                            id or name are set.
+                          description: The username of the responder. Cannot be set
+                            if `id` or `name` are set.
                           type: string
                       type: object
                     type: array
@@ -158,34 +164,34 @@ spec:
                     description: A backlink to the sender of the notification.
                     type: string
                   tags:
-                    description: Comma separated list of tags attached to the notifications.
+                    description: A comma-separated list of tags attached to the notifications.
                     type: string
                 type: object
               pagerduty:
                 description: pagerduty
                 properties:
                   class:
-                    description: The class/type of the event.
+                    description: The class of the event.
                     type: string
                   client:
-                    description: Client identification of the notification sender.
+                    description: The client identification of the notification sender.
                     type: string
                   client_url:
                     description: A backlink to the sender of the notification.
                     type: string
                   component:
-                    description: The part or component of the affected system which
+                    description: The part or component of the affected system that
                       is broken.
                     type: string
                   description:
-                    description: Description of the incident.
+                    description: A description of the incident.
                     type: string
                   details:
                     additionalProperties:
                       type: string
                     description: |-
-                      Set of arbitrary key/value pairs which provide further detail about the
-                      incident.
+                      A set of key/value pairs with additional information about the incident. These
+                      key/value pairs can include any arbitrary data.
                     type: object
                   group:
                     description: A cluster or grouping of services.
@@ -204,19 +210,20 @@ spec:
                             type: string
                         type: object
                       bearer_token:
-                        description: Bearer token authentication. Cannot be set if
-                          basic_auth is set.
+                        description: Sets a token for bearer authentication. Cannot
+                          be set if `basic_auth` is set.
                         type: string
                       proxy_url:
                         description: |-
-                          Optional proxy URL.
-                          DEPRECATED: Custom proxies are unsupported.
+                          Your proxy URL. (This parameter is deprecated, and custom proxies are
+                          unsupported.)
                         type: string
                       tls_config:
                         description: tls config
                         properties:
                           insecure_skip_verify:
-                            description: Disables validation of the server certificate.
+                            description: If `true`, disables validation of the server
+                              certificate.
                             type: boolean
                         type: object
                     type: object
@@ -259,26 +266,27 @@ spec:
                     type: array
                   routing_key:
                     description: |-
-                      The PagerDuty integration key (when using PagerDuty integration type
-                      "Events API v2"). Cannot be set if service_key is set.
+                      Your PagerDuty integration key, if using the PagerDuty integration type
+                      `Events API v2`. Cannot be set if `service_key` is set.
                     type: string
                   service_key:
                     description: |-
-                      The PagerDuty integration key (when using PagerDuty integration type
-                      "Prometheus"). Cannot be set if routing_key is set.
+                      Your PagerDuty integration key, if using the PagerDuty integration type
+                      `Prometheus`. Cannot be set if `routing_key` is set.
                     type: string
                   severity:
                     description: |-
-                      Severity of the incident.
-                      Valid values are 'critical', 'error', 'warning', 'info', or blank
+                      The severity of the incident. Possible values: `critical`, `error`,
+                      `warning`, or `info`.
                     type: string
                   url:
                     description: The Pagerduty URL to send API requests to.
                     type: string
                 type: object
               skip_resolved:
-                description: If true, do not notify on resolved alerts. Cannot set
-                  if discard is set.
+                description: |-
+                  If `true`, disables notifications for resolved alerts. Cannot be set if
+                  `discard` equals `true`.
                 type: boolean
               slack:
                 description: slack
@@ -329,13 +337,17 @@ spec:
                       type: object
                     type: array
                   api_url:
-                    description: Required Slack webhook API URL.
+                    description: |-
+                      Your Slack incoming webhook URL. Required if including a `slack` object
+                      in your request body.
                     type: string
                   callback_id:
                     description: callback id
                     type: string
                   channel:
-                    description: The channel to send notifications to.
+                    description: |-
+                      The Slack channel to send notifications to. The Cortex XCOR UI shows it
+                      as the notifier's destination.
                     type: string
                   color:
                     description: color
@@ -380,19 +392,20 @@ spec:
                             type: string
                         type: object
                       bearer_token:
-                        description: Bearer token authentication. Cannot be set if
-                          basic_auth is set.
+                        description: Sets a token for bearer authentication. Cannot
+                          be set if `basic_auth` is set.
                         type: string
                       proxy_url:
                         description: |-
-                          Optional proxy URL.
-                          DEPRECATED: Custom proxies are unsupported.
+                          Your proxy URL. (This parameter is deprecated, and custom proxies are
+                          unsupported.)
                         type: string
                       tls_config:
                         description: tls config
                         properties:
                           insecure_skip_verify:
-                            description: Disables validation of the server certificate.
+                            description: If `true`, disables validation of the server
+                              certificate.
                             type: boolean
                         type: object
                     type: object
@@ -432,13 +445,15 @@ spec:
                     description: title link
                     type: string
                   username:
-                    description: The user to send notifications to.
+                    description: |-
+                      Legacy incoming webhooks integration only: The Slack username to send
+                      notifications as.
                     type: string
                 type: object
               slug:
-                description: Unique identifier of the Notifier. If slug is not provided,
-                  one will be generated based of the name field. Cannot be modified
-                  after the Notifier is created.
+                description: The unique identifier of the Notifier. If a `slug` isn't
+                  provided, one is generated based on the `name` field. You can't
+                  modify this field after the Notifier is created.
                 type: string
               updated_at:
                 description: |-
@@ -449,10 +464,14 @@ spec:
                 description: victor ops
                 properties:
                   api_key:
-                    description: Required VictorOps API key.
+                    description: |-
+                      Your VictorOps API key. Required if including a `victor_ops` object in
+                      your request body.
                     type: string
                   api_url:
-                    description: Required VictorOps API URL.
+                    description: |-
+                      The VictorOps API URL. Required if including a `victor_ops` object in your
+                      request body.
                     type: string
                   custom_fields:
                     additionalProperties:
@@ -460,7 +479,7 @@ spec:
                     description: custom fields
                     type: object
                   entity_display_name:
-                    description: Summary of the alerted problem.
+                    description: A summary of the alerted problem.
                     type: string
                   http_config:
                     description: http config
@@ -476,34 +495,39 @@ spec:
                             type: string
                         type: object
                       bearer_token:
-                        description: Bearer token authentication. Cannot be set if
-                          basic_auth is set.
+                        description: Sets a token for bearer authentication. Cannot
+                          be set if `basic_auth` is set.
                         type: string
                       proxy_url:
                         description: |-
-                          Optional proxy URL.
-                          DEPRECATED: Custom proxies are unsupported.
+                          Your proxy URL. (This parameter is deprecated, and custom proxies are
+                          unsupported.)
                         type: string
                       tls_config:
                         description: tls config
                         properties:
                           insecure_skip_verify:
-                            description: Disables validation of the server certificate.
+                            description: If `true`, disables validation of the server
+                              certificate.
                             type: boolean
                         type: object
                     type: object
                   message_type:
-                    description: Describes the behavior of the alert (CRITICAL, WARNING,
-                      INFO).
+                    description: |-
+                      The behavior of the alert. Possible values are `CRITICAL`, `WARNING`, and
+                      `INFO`.
                     type: string
                   monitoring_tool:
-                    description: The monitoring tool the state message is from.
+                    description: The monitoring tool from which the state message
+                      originated.
                     type: string
                   routing_key:
-                    description: Required VictorOps routing key.
+                    description: |-
+                      Your VictorOps routing key. Required if including a `victor_ops` object in
+                      your request body.
                     type: string
                   state_message:
-                    description: Long explanation of the alerted problem.
+                    description: A detailed explanation of the alerted problem.
                     type: string
                 type: object
               webhook:
@@ -523,24 +547,27 @@ spec:
                             type: string
                         type: object
                       bearer_token:
-                        description: Bearer token authentication. Cannot be set if
-                          basic_auth is set.
+                        description: Sets a token for bearer authentication. Cannot
+                          be set if `basic_auth` is set.
                         type: string
                       proxy_url:
                         description: |-
-                          Optional proxy URL.
-                          DEPRECATED: Custom proxies are unsupported.
+                          Your proxy URL. (This parameter is deprecated, and custom proxies are
+                          unsupported.)
                         type: string
                       tls_config:
                         description: tls config
                         properties:
                           insecure_skip_verify:
-                            description: Disables validation of the server certificate.
+                            description: If `true`, disables validation of the server
+                              certificate.
                             type: boolean
                         type: object
                     type: object
                   url:
-                    description: Required webhook URL (will be called as a POST request).
+                    description: |-
+                      Your webhook URL. This URL will be called as a `POST` request. Required
+                      if including a `webhook` object in your request body.
                     type: string
                 type: object
             type: object
