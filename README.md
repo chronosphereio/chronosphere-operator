@@ -89,6 +89,8 @@ kubectl apply -k config/samples/
 
 >**NOTE**: Ensure that the samples has default values to test it out.
 
+`kubectl apply -k` leaves out the ChronosphereResourcePools sample: applying it replaces your tenant's resource pools, and deleting it removes them. To do that on purpose, run `kubectl apply -f config/samples/monitoring_v1alpha1_chronosphereresourcepools.yaml`.
+
 ### To Uninstall
 **Delete the instances (CRs) from the cluster:**
 
@@ -97,6 +99,8 @@ kubectl delete -k config/samples/
 ```
 
 **Delete the APIs(CRDs) from the cluster:**
+
+`make uninstall` and `make undeploy` both delete the CRDs. If a ChronosphereResourcePools exists while the controller runs, that deletes your tenant's resource pools.
 
 ```sh
 make uninstall
