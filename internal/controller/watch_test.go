@@ -85,6 +85,7 @@ var _ = Describe("Watching", func() {
 				&ChronosphereRecordingRuleReconciler{Client: c, Scheme: s},
 				&ChronosphereResourcePoolsReconciler{Client: c, Scheme: s},
 				&ChronosphereRollupRuleReconciler{Client: c, Scheme: s},
+				&ChronosphereSLOReconciler{Client: c, Scheme: s},
 				&ChronosphereTeamReconciler{Client: c, Scheme: s},
 			}
 		})
@@ -107,6 +108,7 @@ var _ = Describe("Watching", func() {
 			&monitoringv1alpha1.ChronosphereRecordingRule{},
 			&monitoringv1alpha1.ChronosphereResourcePools{},
 			&monitoringv1alpha1.ChronosphereRollupRule{},
+			&monitoringv1alpha1.ChronosphereSLO{},
 			&monitoringv1alpha1.ChronosphereTeam{},
 		}
 		for _, obj := range objects {

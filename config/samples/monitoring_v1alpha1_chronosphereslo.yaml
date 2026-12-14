@@ -1,0 +1,42 @@
+apiVersion: monitoring.chronosphere.io/v1alpha1
+kind: ChronosphereSLO
+metadata:
+  labels:
+    app.kubernetes.io/name: chronosphere-operator
+    app.kubernetes.io/managed-by: kustomize
+  name: chronosphereslo-sample
+spec:
+  slug: operator-test-slo
+  name: "Operator Test: SLO"
+  description: Share of gRPC requests that do not fail with a server error.
+  collection_ref:
+    type: SIMPLE
+    slug: operator-test-collection
+  notification_policy_slug: operator-test-notificaion-policy
+  labels:
+    priority: sev-2
+  annotations:
+    runbook: https://example.com/runbooks/grpc-availability
+  sli:
+    slo_type: ENDPOINT_AVAILABILITY
+    custom_dimension_labels:
+      - grpc_service
+    additional_promql_filters:
+      - type: MatchNotRegexp
+        name: cluster
+        value: dev.*
+    custom_indicator:
+      bad_query_template: sum(rate(grpc_server_handled_total{grpc_code=~"Internal|Unavailable|Unknown", {{.AdditionalFilters}}}[{{.Window}}])) by ({{.GroupBy}})
+      total_query_template: sum(rate(grpc_server_handled_total{ {{.AdditionalFilters}} }[{{.Window}}])) by ({{.GroupBy}})
+  definition:
+    objective: 99.9
+    time_window:
+      duration: 28d
+    enable_burn_rate_alerting: true
+    burn_rate_alerting_config:
+      - window: 1h
+        budget: 2
+        severity: critical
+      - window: 6h
+        budget: 5
+        severity: warn

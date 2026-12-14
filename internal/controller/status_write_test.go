@@ -136,6 +136,10 @@ var _ = Describe("Saving the status after a change is applied", func() {
 			func(c client.Client) reconcile.Reconciler {
 				return &ChronosphereRollupRuleReconciler{Client: c, Scheme: c.Scheme()}
 			}),
+		Entry("ChronosphereSLO", func() client.Object { return &monitoringv1alpha1.ChronosphereSLO{} },
+			func(c client.Client) reconcile.Reconciler {
+				return &ChronosphereSLOReconciler{Client: c, Scheme: c.Scheme()}
+			}),
 		Entry("ChronosphereTeam", func() client.Object { return &monitoringv1alpha1.ChronosphereTeam{} },
 			func(c client.Client) reconcile.Reconciler {
 				return &ChronosphereTeamReconciler{Client: c, Scheme: c.Scheme()}

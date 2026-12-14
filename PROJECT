@@ -116,4 +116,13 @@ resources:
   kind: ChronosphereResourcePools
   path: chronosphere.io/chronosphere-operator/api/v1alpha1
   version: v1alpha1
+- api:
+    crdVersion: v1
+    namespaced: true
+  controller: true
+  domain: chronosphere.io
+  group: monitoring
+  kind: ChronosphereSLO
+  path: chronosphere.io/chronosphere-operator/api/v1alpha1
+  version: v1alpha1
 version: "3"
