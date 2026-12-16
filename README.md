@@ -100,7 +100,12 @@ kubectl delete -k config/samples/
 
 **Delete the APIs(CRDs) from the cluster:**
 
-`make uninstall` and `make undeploy` both delete the CRDs. If a ChronosphereResourcePools exists while the controller runs, that deletes your tenant's resource pools.
+`make uninstall` and `make undeploy` both delete the CRDs. While the controller runs, that deletes every object it manages from your tenant: monitors, rules, notification policies, resource pools and the rest. To remove the operator but keep those objects in Chronosphere, first stop the controller and remove the operator's finalizer from each object you want to keep:
+
+```sh
+kubectl -n chronosphere-operator-system scale deploy/chronosphere-operator-controller-manager --replicas=0
+kubectl -n <namespace> patch <kind> <name> --type=merge -p '{"metadata":{"finalizers":null}}'
+```
 
 ```sh
 make uninstall
