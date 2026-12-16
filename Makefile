@@ -55,6 +55,8 @@ generate: controller-gen ## Generate code containing DeepCopy, DeepCopyInto, and
 .PHONY: swagger
 swagger: swagger-bin ## Generate the client for the Chronosphere API from swagger/swagger.json.
 	jq -f hack/swagger-transform.jq swagger/swagger.json > $(LOCALBIN)/swagger-generate.json
+# Both directories hold only generated code. Clearing them removes the types a
+# new spec drops.
 	rm -rf chronosphere_client models
 	$(SWAGGER) generate client \
 		--default-scheme=https \
