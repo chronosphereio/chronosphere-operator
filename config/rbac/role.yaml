@@ -293,6 +293,32 @@ rules:
 - apiGroups:
   - monitoring.chronosphere.io
   resources:
+  - chronosphereslos
+  verbs:
+  - create
+  - delete
+  - get
+  - list
+  - patch
+  - update
+  - watch
+- apiGroups:
+  - monitoring.chronosphere.io
+  resources:
+  - chronosphereslos/finalizers
+  verbs:
+  - update
+- apiGroups:
+  - monitoring.chronosphere.io
+  resources:
+  - chronosphereslos/status
+  verbs:
+  - get
+  - patch
+  - update
+- apiGroups:
+  - monitoring.chronosphere.io
+  resources:
   - chronosphereteams
   verbs:
   - create

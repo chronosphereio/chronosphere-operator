@@ -12,4 +12,5 @@ resources:
 - monitoring_v1alpha1_chronosphererecordingrule.yaml
 - monitoring_v1alpha1_chronospheremappingrule.yaml
 - monitoring_v1alpha1_chronosphereresourcepools.yaml
+- monitoring_v1alpha1_chronosphereslo.yaml
 # +kubebuilder:scaffold:manifestskustomizesamples

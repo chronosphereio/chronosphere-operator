@@ -21,6 +21,7 @@ The Chronosphere Operator currently supports the following resources:
 - ChronosphereRecordingRule
 - ChronosphereMappingRule
 - ChronosphereResourcePools
+- ChronosphereSLO
 
 To monitor the health of the chronosphere-operator, the operator exposes metrics on `localhost:8080/metrics` which can be scraped by Prometheus.
 It's recommended to use [ServiceMonitor discovery](https://docs.chronosphere.io/ingest/metrics-traces/collector/discover#servicemonitors) to automatically discover and monitor the chronosphere-operator. 

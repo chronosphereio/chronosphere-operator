@@ -177,6 +177,19 @@ func (in *ChronosphereRollupRuleSpec) DeepCopy() *ChronosphereRollupRuleSpec {
 	return out
 }
 
+func (in *ChronosphereSLOSpec) DeepCopyInto(out *ChronosphereSLOSpec) {
+	deepCopyJSON(in, out)
+}
+
+func (in *ChronosphereSLOSpec) DeepCopy() *ChronosphereSLOSpec {
+	if in == nil {
+		return nil
+	}
+	out := new(ChronosphereSLOSpec)
+	in.DeepCopyInto(out)
+	return out
+}
+
 func (in *ChronosphereTeamSpec) DeepCopyInto(out *ChronosphereTeamSpec) {
 	deepCopyJSON(in, out)
 }
