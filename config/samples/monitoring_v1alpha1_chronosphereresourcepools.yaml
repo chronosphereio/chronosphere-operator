@@ -1,3 +1,6 @@
+# A tenant has one resource pools configuration, and applying this replaces it.
+# Deleting this object deletes the tenant's resource pools, so it is left out of
+# config/samples/kustomization.yaml: apply it only on purpose.
 apiVersion: monitoring.chronosphere.io/v1alpha1
 kind: ChronosphereResourcePools
 metadata:
