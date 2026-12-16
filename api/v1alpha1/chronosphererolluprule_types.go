@@ -25,6 +25,7 @@ import (
 // NOTE: json tags are required.  Any new fields you add must have json tags for the fields to be serialized.
 
 // ChronosphereRollupRuleSpec defines the desired state of ChronosphereRollupRule
+// +kubebuilder:object:generate=false
 type ChronosphereRollupRuleSpec models.Configv1RollupRule
 
 // ChronosphereRollupRuleStatus defines the observed state of ChronosphereRollupRule

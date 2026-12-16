@@ -1709,13 +1709,13 @@
         },
         "created_at": {
           "description": "Timestamp of when the Bucket was created. Cannot be set by clients.",
-          "type": "string",
+          "format": "date-time",
           "readOnly": true,
           "type": "string"
         },
         "updated_at": {
           "description": "Timestamp of when the Bucket was last updated. Cannot be set by clients.",
-          "type": "string",
+          "format": "date-time",
           "readOnly": true,
           "type": "string"
         },
@@ -1753,13 +1753,13 @@
         },
         "created_at": {
           "description": "Timestamp of when the Collection was created. Cannot be set by clients.",
-          "type": "string",
+          "format": "date-time",
           "readOnly": true,
           "type": "string"
         },
         "updated_at": {
           "description": "Timestamp of when the Collection was last updated. Cannot be set by clients.",
-          "type": "string",
+          "format": "date-time",
           "readOnly": true,
           "type": "string"
         },
@@ -2269,13 +2269,13 @@
         },
         "created_at": {
           "description": "Timestamp of when the Dashboard was created. Cannot be set by clients.",
-          "type": "string",
+          "format": "date-time",
           "readOnly": true,
           "type": "string"
         },
         "updated_at": {
           "description": "Timestamp of when the Dashboard was last updated. Cannot be set by clients.",
-          "type": "string",
+          "format": "date-time",
           "readOnly": true,
           "type": "string"
         },
@@ -2305,13 +2305,13 @@
         },
         "created_at": {
           "description": "Timestamp of when the Dataset was created. Cannot be set by clients.",
-          "type": "string",
+          "format": "date-time",
           "readOnly": true,
           "type": "string"
         },
         "updated_at": {
           "description": "Timestamp of when the Dataset was last updated. Cannot be set by clients.",
-          "type": "string",
+          "format": "date-time",
           "readOnly": true,
           "type": "string"
         },
@@ -2429,13 +2429,13 @@
         },
         "created_at": {
           "description": "Timestamp of when the DerivedLabel was created. Cannot be set by clients.",
-          "type": "string",
+          "format": "date-time",
           "readOnly": true,
           "type": "string"
         },
         "updated_at": {
           "description": "Timestamp of when the DerivedLabel was last updated. Cannot be set by clients.",
-          "type": "string",
+          "format": "date-time",
           "readOnly": true,
           "type": "string"
         },
@@ -2475,13 +2475,13 @@
         },
         "created_at": {
           "description": "Timestamp of when the DerivedMetric was created. Cannot be set by clients.",
-          "type": "string",
+          "format": "date-time",
           "readOnly": true,
           "type": "string"
         },
         "updated_at": {
           "description": "Timestamp of when the DerivedMetric was last updated. Cannot be set by clients.",
-          "type": "string",
+          "format": "date-time",
           "readOnly": true,
           "type": "string"
         },
@@ -2538,13 +2538,13 @@
         },
         "created_at": {
           "description": "Timestamp of when the DropRule was created. Cannot be set by clients.",
-          "type": "string",
+          "format": "date-time",
           "readOnly": true,
           "type": "string"
         },
         "updated_at": {
           "description": "Timestamp of when the DropRule was last updated. Cannot be set by clients.",
-          "type": "string",
+          "format": "date-time",
           "readOnly": true,
           "type": "string"
         },
@@ -2590,13 +2590,13 @@
         },
         "created_at": {
           "description": "Timestamp of when the GcpMetricsIntegration was created. Cannot be set by clients.",
-          "type": "string",
+          "format": "date-time",
           "readOnly": true,
           "type": "string"
         },
         "updated_at": {
           "description": "Timestamp of when the GcpMetricsIntegration was last updated. Cannot be set by clients.",
-          "type": "string",
+          "format": "date-time",
           "readOnly": true,
           "type": "string"
         },
@@ -2634,13 +2634,13 @@
         },
         "created_at": {
           "description": "Timestamp of when the GrafanaDashboard was created. Cannot be set by clients.",
-          "type": "string",
+          "format": "date-time",
           "readOnly": true,
           "type": "string"
         },
         "updated_at": {
           "description": "Timestamp of when the GrafanaDashboard was last updated. Cannot be set by clients.",
-          "type": "string",
+          "format": "date-time",
           "readOnly": true,
           "type": "string"
         },
@@ -3007,13 +3007,13 @@
         },
         "created_at": {
           "description": "Timestamp of when the MappingRule was created. Cannot be set by clients.",
-          "type": "string",
+          "format": "date-time",
           "readOnly": true,
           "type": "string"
         },
         "updated_at": {
           "description": "Timestamp of when the MappingRule was last updated. Cannot be set by clients.",
-          "type": "string",
+          "format": "date-time",
           "readOnly": true,
           "type": "string"
         },
@@ -3074,13 +3074,13 @@
         },
         "created_at": {
           "description": "Timestamp of when the Monitor was created. Cannot be set by clients.",
-          "type": "string",
+          "format": "date-time",
           "readOnly": true,
           "type": "string"
         },
         "updated_at": {
           "description": "Timestamp of when the Monitor was last updated. Cannot be set by clients.",
-          "type": "string",
+          "format": "date-time",
           "readOnly": true,
           "type": "string"
         },
@@ -3152,13 +3152,13 @@
         },
         "created_at": {
           "description": "Timestamp of when the MutingRule was created. Cannot be set by clients.",
-          "type": "string",
+          "format": "date-time",
           "readOnly": true,
           "type": "string"
         },
         "updated_at": {
           "description": "Timestamp of when the MutingRule was last updated. Cannot be set by clients.",
-          "type": "string",
+          "format": "date-time",
           "readOnly": true,
           "type": "string"
         },
@@ -3171,12 +3171,12 @@
         },
         "starts_at": {
           "description": "Timestamp of when the muting rule becomes active.\nThis value cannot be updated. Updates must specify the original value.",
-          "type": "string",
+          "format": "date-time",
           "type": "string"
         },
         "ends_at": {
           "description": "Timestamp of when the muting rule stops being active.",
-          "type": "string",
+          "format": "date-time",
           "type": "string"
         },
         "comment": {
@@ -3223,13 +3223,13 @@
         },
         "created_at": {
           "description": "Timestamp of when the NotificationPolicy was created. Cannot be set by clients.",
-          "type": "string",
+          "format": "date-time",
           "readOnly": true,
           "type": "string"
         },
         "updated_at": {
           "description": "Timestamp of when the NotificationPolicy was last updated. Cannot be set by clients.",
-          "type": "string",
+          "format": "date-time",
           "readOnly": true,
           "type": "string"
         },
@@ -3259,13 +3259,13 @@
         },
         "created_at": {
           "description": "Timestamp of when the Notifier was created. Cannot be set by clients.",
-          "type": "string",
+          "format": "date-time",
           "readOnly": true,
           "type": "string"
         },
         "updated_at": {
           "description": "Timestamp of when the Notifier was last updated. Cannot be set by clients.",
-          "type": "string",
+          "format": "date-time",
           "readOnly": true,
           "type": "string"
         },
@@ -3525,13 +3525,13 @@
         },
         "created_at": {
           "description": "Timestamp of when the RecordingRule was created. Cannot be set by clients.",
-          "type": "string",
+          "format": "date-time",
           "readOnly": true,
           "type": "string"
         },
         "updated_at": {
           "description": "Timestamp of when the RecordingRule was last updated. Cannot be set by clients.",
-          "type": "string",
+          "format": "date-time",
           "readOnly": true,
           "type": "string"
         },
@@ -3578,13 +3578,13 @@
       "properties": {
         "created_at": {
           "description": "Timestamp of when the ResourcePools was created. Cannot be set by clients.",
-          "type": "string",
+          "format": "date-time",
           "readOnly": true,
           "type": "string"
         },
         "updated_at": {
           "description": "Timestamp of when the ResourcePools was last updated. Cannot be set by clients.",
-          "type": "string",
+          "format": "date-time",
           "readOnly": true,
           "type": "string"
         },
@@ -3626,13 +3626,13 @@
         },
         "created_at": {
           "description": "Timestamp of when the RollupRule was created. Cannot be set by clients.",
-          "type": "string",
+          "format": "date-time",
           "readOnly": true,
           "type": "string"
         },
         "updated_at": {
           "description": "Timestamp of when the RollupRule was last updated. Cannot be set by clients.",
-          "type": "string",
+          "format": "date-time",
           "readOnly": true,
           "type": "string"
         },
@@ -3744,13 +3744,13 @@
         },
         "created_at": {
           "description": "Timestamp of when the Service was created. Cannot be set by clients.",
-          "type": "string",
+          "format": "date-time",
           "readOnly": true,
           "type": "string"
         },
         "updated_at": {
           "description": "Timestamp of when the Service was last updated. Cannot be set by clients.",
-          "type": "string",
+          "format": "date-time",
           "readOnly": true,
           "type": "string"
         },
@@ -3781,13 +3781,13 @@
         },
         "created_at": {
           "description": "Timestamp of when the ServiceAccount was created. Cannot be set by clients.",
-          "type": "string",
+          "format": "date-time",
           "readOnly": true,
           "type": "string"
         },
         "updated_at": {
           "description": "Timestamp of when the ServiceAccount was last updated. Cannot be set by clients.",
-          "type": "string",
+          "format": "date-time",
           "readOnly": true,
           "type": "string"
         },
@@ -3823,13 +3823,13 @@
         },
         "created_at": {
           "description": "Timestamp of when the Team was created. Cannot be set by clients.",
-          "type": "string",
+          "format": "date-time",
           "readOnly": true,
           "type": "string"
         },
         "updated_at": {
           "description": "Timestamp of when the Team was last updated. Cannot be set by clients.",
-          "type": "string",
+          "format": "date-time",
           "readOnly": true,
           "type": "string"
         },
@@ -3867,13 +3867,13 @@
         },
         "created_at": {
           "description": "Timestamp of when the TraceJaegerRemoteSamplingStrategy was created. Cannot be set by clients.",
-          "type": "string",
+          "format": "date-time",
           "readOnly": true,
           "type": "string"
         },
         "updated_at": {
           "description": "Timestamp of when the TraceJaegerRemoteSamplingStrategy was last updated. Cannot be set by clients.",
-          "type": "string",
+          "format": "date-time",
           "readOnly": true,
           "type": "string"
         },
@@ -3899,13 +3899,13 @@
         },
         "created_at": {
           "description": "Timestamp of when the TraceMetricsRule was created. Cannot be set by clients.",
-          "type": "string",
+          "format": "date-time",
           "readOnly": true,
           "type": "string"
         },
         "updated_at": {
           "description": "Timestamp of when the TraceMetricsRule was last updated. Cannot be set by clients.",
-          "type": "string",
+          "format": "date-time",
           "readOnly": true,
           "type": "string"
         },
@@ -3990,12 +3990,12 @@
         },
         "created_at": {
           "description": "When the rule was created (novel system_name)",
-          "type": "string",
+          "format": "date-time",
           "type": "string"
         },
         "updated_at": {
           "description": "When the rule was updated (existing system_name)",
-          "type": "string",
+          "format": "date-time",
           "type": "string"
         }
       },
@@ -4006,13 +4006,13 @@
       "properties": {
         "created_at": {
           "description": "Set in API responses.",
-          "type": "string",
+          "format": "date-time",
           "readOnly": true,
           "type": "string"
         },
         "updated_at": {
           "description": "Set in API responses.",
-          "type": "string",
+          "format": "date-time",
           "readOnly": true,
           "type": "string"
         },

@@ -25,6 +25,7 @@ import (
 // NOTE: json tags are required.  Any new fields you add must have json tags for the fields to be serialized.
 
 // ChronosphereRecordingRuleSpec defines the desired state of ChronosphereRecordingRule
+// +kubebuilder:object:generate=false
 type ChronosphereRecordingRuleSpec models.Configv1RecordingRule
 
 // ChronosphereRecordingRuleStatus defines the observed state of ChronosphereRecordingRule

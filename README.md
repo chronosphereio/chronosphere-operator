@@ -51,6 +51,7 @@ This will pass headers to the Chronosphere API which indicate that the resources
 - docker version 17.03+.
 - kubectl version v1.11.3+.
 - Access to a Kubernetes v1.11.3+ cluster.
+- jq, to regenerate the API client with `make swagger`.
 
 ### To Deploy on the cluster
 **Build and push your image to the location specified by `IMG`:**

@@ -25,6 +25,7 @@ import (
 // NOTE: json tags are required.  Any new fields you add must have json tags for the fields to be serialized.
 
 // ChronosphereDropRuleSpec defines the desired state of ChronosphereDropRule
+// +kubebuilder:object:generate=false
 type ChronosphereDropRuleSpec models.Configv1DropRule
 
 // ChronosphereDropRuleStatus defines the observed state of ChronosphereDropRule

@@ -25,6 +25,7 @@ import (
 // NOTE: json tags are required.  Any new fields you add must have json tags for the fields to be serialized.
 
 // ChronosphereCollectionSpec defines the desired state of ChronosphereCollection
+// +kubebuilder:object:generate=false
 type ChronosphereCollectionSpec models.Configv1Collection
 
 // ChronosphereCollectionStatus defines the observed state of ChronosphereCollection

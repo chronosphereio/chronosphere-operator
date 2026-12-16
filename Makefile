@@ -52,33 +52,17 @@ manifests: controller-gen ## Generate WebhookConfiguration, ClusterRole and Cust
 generate: controller-gen ## Generate code containing DeepCopy, DeepCopyInto, and DeepCopyObject method implementations.
 	$(CONTROLLER_GEN) object:headerFile="hack/boilerplate.go.txt" paths="./..."
 
-# replace any `(*in).DeepCopyInto(*out)` with `**out = **in`
-	sed -i '' 's/(\*in).DeepCopyInto(\*out)/**out = **in/g' api/v1alpha1/zz_generated.deepcopy.go
-	sed -i '' 's/in\.DeepCopyInto(out)/out = in/g' api/v1alpha1/zz_generated.deepcopy.go
-
-#swagger generate client \                                                                                                                                                                                                               ─╯
- # --default-scheme=https \
- # --name=chronosphere-client \
- # --spec=swagger/swagger.json \
- # --client-package=chronosphere-client
 .PHONY: swagger
-swagger: ## Generate the client for the Chronosphere API.
-#	replace any "format": "date-time", with string in swagger/swagger.json
-	sed -i '' 's/"format": "date-time"/"type": "string"/g' swagger/swagger.json
-
-	swagger generate client \
+swagger: swagger-bin ## Generate the client for the Chronosphere API from swagger/swagger.json.
+	jq -f hack/swagger-transform.jq swagger/swagger.json > $(LOCALBIN)/swagger-generate.json
+# Both directories hold only generated code. Clearing them removes the types a
+# new spec drops.
+	rm -rf chronosphere_client models
+	$(SWAGGER) generate client \
 		--default-scheme=https \
 		--name=chronosphere-client \
-		--spec=swagger/swagger.json \
+		--spec=$(LOCALBIN)/swagger-generate.json \
 		--client-package=chronosphere-client
-
-# swagger incorrectly thinks some things are required when they are not
-# need to sed all fiiles in the models directory to look for json bindings withiout omitempty
-	sed -i '' 's/`json:"\([^,]*\)"`/`json:"\1,omitempty"`/g' models/*.go
-
-# label_replace is deprecated & needs to be removed from the generated configv1_rollup_rule.go
-# LabelReplace RollupRuleLabelReplace `json:"label_replace,omitempty"`
-	sed -i '' 's/LabelReplace RollupRuleLabelReplace `json:"label_replace,omitempty"`//g' models/configv1_rollup_rule.go
 
 .PHONY: fmt
 fmt: ## Run go fmt against code.
@@ -99,11 +83,11 @@ test-e2e:
 
 .PHONY: lint
 lint: golangci-lint ## Run golangci-lint linter
-	$(GOLANGCI_LINT) run
+	GOTOOLCHAIN=$(TOOLS_GOTOOLCHAIN) $(GOLANGCI_LINT) run
 
 .PHONY: lint-fix
 lint-fix: golangci-lint ## Run golangci-lint linter and perform fixes
-	$(GOLANGCI_LINT) run --fix
+	GOTOOLCHAIN=$(TOOLS_GOTOOLCHAIN) $(GOLANGCI_LINT) run --fix
 
 ##@ Build
 
@@ -181,16 +165,24 @@ $(LOCALBIN):
 
 ## Tool Binaries
 KUBECTL ?= kubectl
-KUSTOMIZE ?= /opt/homebrew/bin/kustomize#$(LOCALBIN)/kustomize-$(KUSTOMIZE_VERSION)
+KUSTOMIZE ?= $(LOCALBIN)/kustomize-$(KUSTOMIZE_VERSION)
 CONTROLLER_GEN ?= $(LOCALBIN)/controller-gen-$(CONTROLLER_TOOLS_VERSION)
 ENVTEST ?= $(LOCALBIN)/setup-envtest-$(ENVTEST_VERSION)
 GOLANGCI_LINT = $(LOCALBIN)/golangci-lint-$(GOLANGCI_LINT_VERSION)
+SWAGGER ?= $(LOCALBIN)/swagger-$(SWAGGER_VERSION)
 
 ## Tool Versions
 KUSTOMIZE_VERSION ?= v5.4.1
 CONTROLLER_TOOLS_VERSION ?= v0.15.0
-ENVTEST_VERSION ?= release-0.18
+ENVTEST_VERSION ?= release-0.19
 GOLANGCI_LINT_VERSION ?= v1.57.2
+SWAGGER_VERSION ?= v0.30.5
+
+## Go release the tools are built and golangci-lint runs with. controller-gen v0.15.0,
+## go-swagger v0.30.5 and golangci-lint v1.57.2 depend on a golang.org/x/tools that newer
+## Go releases cannot compile. Before Go 1.24 the linker adds the LC_UUID load command
+## that macOS 26 requires only with -B gobuildid.
+TOOLS_GOTOOLCHAIN ?= go1.22.12
 
 .PHONY: kustomize
 kustomize: $(KUSTOMIZE) ## Download kustomize locally if necessary.
@@ -212,6 +204,11 @@ golangci-lint: $(GOLANGCI_LINT) ## Download golangci-lint locally if necessary.
 $(GOLANGCI_LINT): $(LOCALBIN)
 	$(call go-install-tool,$(GOLANGCI_LINT),github.com/golangci/golangci-lint/cmd/golangci-lint,${GOLANGCI_LINT_VERSION})
 
+.PHONY: swagger-bin
+swagger-bin: $(SWAGGER) ## Download go-swagger locally if necessary.
+$(SWAGGER): $(LOCALBIN)
+	$(call go-install-tool,$(SWAGGER),github.com/go-swagger/go-swagger/cmd/swagger,$(SWAGGER_VERSION))
+
 # go-install-tool will 'go install' any package with custom target and name of binary, if it doesn't exist
 # $1 - target path with name of binary (ideally with version)
 # $2 - package url which can be installed
@@ -221,7 +218,7 @@ define go-install-tool
 set -e; \
 package=$(2)@$(3) ;\
 echo "Downloading $${package}" ;\
-GOBIN=$(LOCALBIN) go install $${package} ;\
+GOTOOLCHAIN=$(TOOLS_GOTOOLCHAIN) GOBIN=$(LOCALBIN) go install -ldflags='-B gobuildid' $${package} ;\
 mv "$$(echo "$(1)" | sed "s/-$(3)$$//")" $(1) ;\
 }
 endef

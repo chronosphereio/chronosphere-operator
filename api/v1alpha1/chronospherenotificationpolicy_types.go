@@ -25,6 +25,7 @@ import (
 // NOTE: json tags are required.  Any new fields you add must have json tags for the fields to be serialized.
 
 // ChronosphereNotificationPolicySpec defines the desired state of ChronosphereNotificationPolicy
+// +kubebuilder:object:generate=false
 type ChronosphereNotificationPolicySpec models.Configv1NotificationPolicy
 
 // ChronosphereNotificationPolicyStatus defines the observed state of ChronosphereNotificationPolicy

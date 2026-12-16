@@ -22,6 +22,7 @@ import (
 )
 
 // ChronosphereClassicDashboardSpec should be the same as models.Configv1GrafanaDashboard
+// +kubebuilder:object:generate=false
 type ChronosphereClassicDashboardSpec models.Configv1GrafanaDashboard
 
 // ChronosphereClassicDashboardStatus defines the observed state of ChronosphereClassicDashboard
