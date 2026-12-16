@@ -10,27 +10,46 @@ import (
 	httptransport "github.com/go-openapi/runtime/client"
 	"github.com/go-openapi/strfmt"
 
+	"chronosphere.io/chronosphere-operator/chronosphere_client/azure_metrics_integration"
 	"chronosphere.io/chronosphere-operator/chronosphere_client/bucket"
 	"chronosphere.io/chronosphere-operator/chronosphere_client/classic_dashboard"
+	"chronosphere.io/chronosphere-operator/chronosphere_client/cloud_integration"
 	"chronosphere.io/chronosphere-operator/chronosphere_client/collection"
+	"chronosphere.io/chronosphere-operator/chronosphere_client/command_center_group"
+	"chronosphere.io/chronosphere-operator/chronosphere_client/config_v1"
+	"chronosphere.io/chronosphere-operator/chronosphere_client/consumption_budget"
+	"chronosphere.io/chronosphere-operator/chronosphere_client/consumption_config"
 	"chronosphere.io/chronosphere-operator/chronosphere_client/dashboard"
 	"chronosphere.io/chronosphere-operator/chronosphere_client/dataset"
 	"chronosphere.io/chronosphere-operator/chronosphere_client/derived_label"
 	"chronosphere.io/chronosphere-operator/chronosphere_client/derived_metric"
 	"chronosphere.io/chronosphere-operator/chronosphere_client/drop_rule"
+	"chronosphere.io/chronosphere-operator/chronosphere_client/external_connection"
 	"chronosphere.io/chronosphere-operator/chronosphere_client/gcp_metrics_integration"
 	"chronosphere.io/chronosphere-operator/chronosphere_client/grafana_dashboard"
+	"chronosphere.io/chronosphere-operator/chronosphere_client/log_allocation_config"
+	"chronosphere.io/chronosphere-operator/chronosphere_client/log_control_config"
+	"chronosphere.io/chronosphere-operator/chronosphere_client/log_ingest_config"
+	"chronosphere.io/chronosphere-operator/chronosphere_client/log_retention_config"
 	"chronosphere.io/chronosphere-operator/chronosphere_client/mapping_rule"
+	"chronosphere.io/chronosphere-operator/chronosphere_client/metric_name_active_series_limit"
+	"chronosphere.io/chronosphere-operator/chronosphere_client/metric_name_default_active_series_limit"
 	"chronosphere.io/chronosphere-operator/chronosphere_client/monitor"
 	"chronosphere.io/chronosphere-operator/chronosphere_client/muting_rule"
+	"chronosphere.io/chronosphere-operator/chronosphere_client/notebook"
 	"chronosphere.io/chronosphere-operator/chronosphere_client/notification_policy"
 	"chronosphere.io/chronosphere-operator/chronosphere_client/notifier"
+	"chronosphere.io/chronosphere-operator/chronosphere_client/otel_metrics_ingestion"
 	"chronosphere.io/chronosphere-operator/chronosphere_client/recording_rule"
 	"chronosphere.io/chronosphere-operator/chronosphere_client/resource_pools"
 	"chronosphere.io/chronosphere-operator/chronosphere_client/rollup_rule"
+	"chronosphere.io/chronosphere-operator/chronosphere_client/s_l_o"
 	"chronosphere.io/chronosphere-operator/chronosphere_client/service"
 	"chronosphere.io/chronosphere-operator/chronosphere_client/service_account"
+	"chronosphere.io/chronosphere-operator/chronosphere_client/service_attribute"
 	"chronosphere.io/chronosphere-operator/chronosphere_client/team"
+	"chronosphere.io/chronosphere-operator/chronosphere_client/trace_behavior"
+	"chronosphere.io/chronosphere-operator/chronosphere_client/trace_behavior_config"
 	"chronosphere.io/chronosphere-operator/chronosphere_client/trace_jaeger_remote_sampling_strategy"
 	"chronosphere.io/chronosphere-operator/chronosphere_client/trace_metrics_rule"
 	"chronosphere.io/chronosphere-operator/chronosphere_client/trace_tail_sampling_rules"
@@ -78,27 +97,46 @@ func New(transport runtime.ClientTransport, formats strfmt.Registry) *Chronosphe
 
 	cli := new(ChronosphereClient)
 	cli.Transport = transport
+	cli.AzureMetricsIntegration = azure_metrics_integration.New(transport, formats)
 	cli.Bucket = bucket.New(transport, formats)
 	cli.ClassicDashboard = classic_dashboard.New(transport, formats)
+	cli.CloudIntegration = cloud_integration.New(transport, formats)
 	cli.Collection = collection.New(transport, formats)
+	cli.CommandCenterGroup = command_center_group.New(transport, formats)
+	cli.ConfigV1 = config_v1.New(transport, formats)
+	cli.ConsumptionBudget = consumption_budget.New(transport, formats)
+	cli.ConsumptionConfig = consumption_config.New(transport, formats)
 	cli.Dashboard = dashboard.New(transport, formats)
 	cli.Dataset = dataset.New(transport, formats)
 	cli.DerivedLabel = derived_label.New(transport, formats)
 	cli.DerivedMetric = derived_metric.New(transport, formats)
 	cli.DropRule = drop_rule.New(transport, formats)
+	cli.ExternalConnection = external_connection.New(transport, formats)
 	cli.GcpMetricsIntegration = gcp_metrics_integration.New(transport, formats)
 	cli.GrafanaDashboard = grafana_dashboard.New(transport, formats)
+	cli.LogAllocationConfig = log_allocation_config.New(transport, formats)
+	cli.LogControlConfig = log_control_config.New(transport, formats)
+	cli.LogIngestConfig = log_ingest_config.New(transport, formats)
+	cli.LogRetentionConfig = log_retention_config.New(transport, formats)
 	cli.MappingRule = mapping_rule.New(transport, formats)
+	cli.MetricNameActiveSeriesLimit = metric_name_active_series_limit.New(transport, formats)
+	cli.MetricNameDefaultActiveSeriesLimit = metric_name_default_active_series_limit.New(transport, formats)
 	cli.Monitor = monitor.New(transport, formats)
 	cli.MutingRule = muting_rule.New(transport, formats)
+	cli.Notebook = notebook.New(transport, formats)
 	cli.NotificationPolicy = notification_policy.New(transport, formats)
 	cli.Notifier = notifier.New(transport, formats)
+	cli.OtelMetricsIngestion = otel_metrics_ingestion.New(transport, formats)
 	cli.RecordingRule = recording_rule.New(transport, formats)
 	cli.ResourcePools = resource_pools.New(transport, formats)
 	cli.RollupRule = rollup_rule.New(transport, formats)
+	cli.Slo = s_l_o.New(transport, formats)
 	cli.Service = service.New(transport, formats)
 	cli.ServiceAccount = service_account.New(transport, formats)
+	cli.ServiceAttribute = service_attribute.New(transport, formats)
 	cli.Team = team.New(transport, formats)
+	cli.TraceBehavior = trace_behavior.New(transport, formats)
+	cli.TraceBehaviorConfig = trace_behavior_config.New(transport, formats)
 	cli.TraceJaegerRemoteSamplingStrategy = trace_jaeger_remote_sampling_strategy.New(transport, formats)
 	cli.TraceMetricsRule = trace_metrics_rule.New(transport, formats)
 	cli.TraceTailSamplingRules = trace_tail_sampling_rules.New(transport, formats)
@@ -146,11 +184,23 @@ func (cfg *TransportConfig) WithSchemes(schemes []string) *TransportConfig {
 
 // ChronosphereClient is a client for chronosphere client
 type ChronosphereClient struct {
+	AzureMetricsIntegration azure_metrics_integration.ClientService
+
 	Bucket bucket.ClientService
 
 	ClassicDashboard classic_dashboard.ClientService
 
+	CloudIntegration cloud_integration.ClientService
+
 	Collection collection.ClientService
+
+	CommandCenterGroup command_center_group.ClientService
+
+	ConfigV1 config_v1.ClientService
+
+	ConsumptionBudget consumption_budget.ClientService
+
+	ConsumptionConfig consumption_config.ClientService
 
 	Dashboard dashboard.ClientService
 
@@ -162,19 +212,37 @@ type ChronosphereClient struct {
 
 	DropRule drop_rule.ClientService
 
+	ExternalConnection external_connection.ClientService
+
 	GcpMetricsIntegration gcp_metrics_integration.ClientService
 
 	GrafanaDashboard grafana_dashboard.ClientService
 
+	LogAllocationConfig log_allocation_config.ClientService
+
+	LogControlConfig log_control_config.ClientService
+
+	LogIngestConfig log_ingest_config.ClientService
+
+	LogRetentionConfig log_retention_config.ClientService
+
 	MappingRule mapping_rule.ClientService
+
+	MetricNameActiveSeriesLimit metric_name_active_series_limit.ClientService
+
+	MetricNameDefaultActiveSeriesLimit metric_name_default_active_series_limit.ClientService
 
 	Monitor monitor.ClientService
 
 	MutingRule muting_rule.ClientService
 
+	Notebook notebook.ClientService
+
 	NotificationPolicy notification_policy.ClientService
 
 	Notifier notifier.ClientService
+
+	OtelMetricsIngestion otel_metrics_ingestion.ClientService
 
 	RecordingRule recording_rule.ClientService
 
@@ -182,11 +250,19 @@ type ChronosphereClient struct {
 
 	RollupRule rollup_rule.ClientService
 
+	Slo s_l_o.ClientService
+
 	Service service.ClientService
 
 	ServiceAccount service_account.ClientService
 
+	ServiceAttribute service_attribute.ClientService
+
 	Team team.ClientService
+
+	TraceBehavior trace_behavior.ClientService
+
+	TraceBehaviorConfig trace_behavior_config.ClientService
 
 	TraceJaegerRemoteSamplingStrategy trace_jaeger_remote_sampling_strategy.ClientService
 
@@ -200,27 +276,46 @@ type ChronosphereClient struct {
 // SetTransport changes the transport on the client and all its subresources
 func (c *ChronosphereClient) SetTransport(transport runtime.ClientTransport) {
 	c.Transport = transport
+	c.AzureMetricsIntegration.SetTransport(transport)
 	c.Bucket.SetTransport(transport)
 	c.ClassicDashboard.SetTransport(transport)
+	c.CloudIntegration.SetTransport(transport)
 	c.Collection.SetTransport(transport)
+	c.CommandCenterGroup.SetTransport(transport)
+	c.ConfigV1.SetTransport(transport)
+	c.ConsumptionBudget.SetTransport(transport)
+	c.ConsumptionConfig.SetTransport(transport)
 	c.Dashboard.SetTransport(transport)
 	c.Dataset.SetTransport(transport)
 	c.DerivedLabel.SetTransport(transport)
 	c.DerivedMetric.SetTransport(transport)
 	c.DropRule.SetTransport(transport)
+	c.ExternalConnection.SetTransport(transport)
 	c.GcpMetricsIntegration.SetTransport(transport)
 	c.GrafanaDashboard.SetTransport(transport)
+	c.LogAllocationConfig.SetTransport(transport)
+	c.LogControlConfig.SetTransport(transport)
+	c.LogIngestConfig.SetTransport(transport)
+	c.LogRetentionConfig.SetTransport(transport)
 	c.MappingRule.SetTransport(transport)
+	c.MetricNameActiveSeriesLimit.SetTransport(transport)
+	c.MetricNameDefaultActiveSeriesLimit.SetTransport(transport)
 	c.Monitor.SetTransport(transport)
 	c.MutingRule.SetTransport(transport)
+	c.Notebook.SetTransport(transport)
 	c.NotificationPolicy.SetTransport(transport)
 	c.Notifier.SetTransport(transport)
+	c.OtelMetricsIngestion.SetTransport(transport)
 	c.RecordingRule.SetTransport(transport)
 	c.ResourcePools.SetTransport(transport)
 	c.RollupRule.SetTransport(transport)
+	c.Slo.SetTransport(transport)
 	c.Service.SetTransport(transport)
 	c.ServiceAccount.SetTransport(transport)
+	c.ServiceAttribute.SetTransport(transport)
 	c.Team.SetTransport(transport)
+	c.TraceBehavior.SetTransport(transport)
+	c.TraceBehaviorConfig.SetTransport(transport)
 	c.TraceJaegerRemoteSamplingStrategy.SetTransport(transport)
 	c.TraceMetricsRule.SetTransport(transport)
 	c.TraceTailSamplingRules.SetTransport(transport)

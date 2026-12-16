@@ -45,16 +45,16 @@ spec:
                   Read Only: true
                 type: string
               description:
-                description: Optional short description of the team.
+                description: Optional. Short description of the team.
                 type: string
               name:
-                description: Required name of the Team. May be modified after the
-                  Team is created.
+                description: The name of the Team. You can modify this value after
+                  the Team is created.
                 type: string
               slug:
-                description: Unique identifier of the Team. If slug is not provided,
-                  one will be generated based of the name field. Cannot be modified
-                  after the Team is created.
+                description: The unique identifier of the Team. If a `slug` isn't
+                  provided, one is generated based on the `name` field. You can't
+                  modify this field after the Team is created.
                 type: string
               updated_at:
                 description: |-

@@ -55,7 +55,7 @@ spec:
                     type: string
                 type: object
               collection_slug:
-                description: Optional slug of the collection the dashboard belongs
+                description: Optional. Slug of the collection the dashboard belongs
                   to.
                 type: string
               created_at:
@@ -64,16 +64,25 @@ spec:
                   Read Only: true
                 type: string
               dashboard_json:
-                description: Required raw JSON of the dashboard.
+                description: Raw JSON representation that defines the structure of
+                  the dashboard.
                 type: string
+              labels:
+                additionalProperties:
+                  type: string
+                description: Optional. Defines tags that add metadata about the dashboard.
+                type: object
               name:
-                description: Required name of the Dashboard. May be modified after
-                  the Dashboard is created.
+                description: The name of the Dashboard. You can modify this value
+                  after the Dashboard is created.
                 type: string
               slug:
-                description: Unique identifier of the Dashboard. If slug is not provided,
-                  one will be generated based of the name field. Cannot be modified
-                  after the Dashboard is created.
+                description: The unique identifier of the Dashboard. If a `slug` isn't
+                  provided, one is generated based on the `name` field. You can't
+                  modify this field after the Dashboard is created.
+                type: string
+              source_system:
+                description: source system
                 type: string
               updated_at:
                 description: |-

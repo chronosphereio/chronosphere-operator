@@ -52,21 +52,117 @@ spec:
                   allocation:
                     description: allocation
                     properties:
+                      fixed_values:
+                        description: |-
+                          Optional. Specifies overrides for the `percent_of_license` allocations for
+                          specified licenses. When defining fixed values for a license, all pools must
+                          have an explicit fixed value specification for that given license. The default
+                          pool receives all remaining quota left within the license, after subtracting
+                          the sum of fixed values across pools for that license.
+                        items:
+                          description: |-
+                            AllocationFixedValue allocation fixed value
+
+
+                            swagger:model AllocationFixedValue
+                          properties:
+                            license:
+                              description: license
+                              type: string
+                            value:
+                              description: value
+                              type: string
+                          type: object
+                        type: array
                       percent_of_license:
                         description: |-
-                          Percentage of the license to allocate to this pool. Must be between 0
-                          and 100 inclusive. The percent_of_license values across all pools
-                          (including the default pool) must add up to exactly 100.
+                          Percent of the license to allocate to this pool. This value must be between
+                          `0` and `100`, inclusive. The `percent_of_license` values across all pools,
+                          excluding the default pool, must be less than or equal to 100. The
+                          `default_pool` receives any remaining allocation, so you don't need to specify
+                          a value for it explicitly. If you specify an allocation for the
+                          `default_pool`, the sum of `percent_of_license` across all pools (including
+                          the default pool) must exactly equal `100`.
                         type: number
+                      priority_thresholds:
+                        description: |-
+                          Defines thresholds with strict limits for when to drop new consumption of the
+                          persisted cardinality license for a pool. Setting `priority_thresholds` is
+                          required to set limits for cardinality licenses. Only
+                          `PERSISTED_CARDINALITY_STANDARD` and `PERSISTED_CARDINALITY_HISTOGRAM` are
+                          supported.
+                        items:
+                          description: |-
+                            AllocationThresholds Thresholds define strict quota limits for each metrics license.
+
+
+                            swagger:model AllocationThresholds
+                          properties:
+                            all_priorities:
+                              description: all priorities
+                              properties:
+                                fixed_value:
+                                  description: Threshold expressed as a fixed value
+                                    of the license.
+                                  type: string
+                                percent_of_pool_allocation:
+                                  description: |-
+                                    Threshold expressed as a percent of the license allocated to a pool. A value
+                                    of `100` represents a threshold that is the pool's full allocation. Values
+                                    over `100` indicate thresholds that exceed the pool's allocation. For
+                                    example, a value of `50` represents a threshold that is half the pool's
+                                    allocation, and a value of `200` represents a threshold that is double the
+                                    pool's allocation.
+                                  type: number
+                              type: object
+                            default_and_low_priority:
+                              description: default and low priority
+                              properties:
+                                fixed_value:
+                                  description: Threshold expressed as a fixed value
+                                    of the license.
+                                  type: string
+                                percent_of_pool_allocation:
+                                  description: |-
+                                    Threshold expressed as a percent of the license allocated to a pool. A value
+                                    of `100` represents a threshold that is the pool's full allocation. Values
+                                    over `100` indicate thresholds that exceed the pool's allocation. For
+                                    example, a value of `50` represents a threshold that is half the pool's
+                                    allocation, and a value of `200` represents a threshold that is double the
+                                    pool's allocation.
+                                  type: number
+                              type: object
+                            license:
+                              description: license
+                              type: string
+                            low_priority:
+                              description: low priority
+                              properties:
+                                fixed_value:
+                                  description: Threshold expressed as a fixed value
+                                    of the license.
+                                  type: string
+                                percent_of_pool_allocation:
+                                  description: |-
+                                    Threshold expressed as a percent of the license allocated to a pool. A value
+                                    of `100` represents a threshold that is the pool's full allocation. Values
+                                    over `100` indicate thresholds that exceed the pool's allocation. For
+                                    example, a value of `50` represents a threshold that is half the pool's
+                                    allocation, and a value of `200` represents a threshold that is double the
+                                    pool's allocation.
+                                  type: number
+                              type: object
+                          type: object
+                        type: array
                     type: object
                   priorities:
                     description: priorities
                     properties:
                       high_priority_filters:
                         description: |-
-                          Required filters which define which metrics are high priority, where any
-                          metric which matches at least one filter is considered high priority.
-                          High priority metrics are dropped last when the license limit is exceeded.
+                          Optional. Filters that define which metrics are high priority. Any metric that
+                          matches at least one filter is considered high priority. High priority metrics
+                          are dropped last when the license limit is exceeded.
                         items:
                           description: |-
                             Configv1LabelFilter configv1 label filter
@@ -76,21 +172,21 @@ spec:
                           properties:
                             name:
                               description: |-
-                                Name of the label to match.
+                                The name of the label to match.
                                 Example: job
                               type: string
                             value_glob:
                               description: |-
-                                Glob value of the label to match.
+                                The glob value of the label to match.
                                 Example: myservice*
                               type: string
                           type: object
                         type: array
                       low_priority_filters:
                         description: |-
-                          Required filters which define which metrics are low priority, where any
-                          metric which matches at least one filter is considered low priority. Low
-                          priority metrics are dropped first when the license limit is exceeded.
+                          Optional. Filters that define which metrics are low priority. Any metric that
+                          matches at least one filter is considered low priority. Low priority metrics
+                          are dropped first when the license limit is exceeded.
                         items:
                           description: |-
                             Configv1LabelFilter configv1 label filter
@@ -100,20 +196,91 @@ spec:
                           properties:
                             name:
                               description: |-
-                                Name of the label to match.
+                                The name of the label to match.
                                 Example: job
                               type: string
                             value_glob:
                               description: |-
-                                Glob value of the label to match.
+                                The glob value of the label to match.
                                 Example: myservice*
                               type: string
                           type: object
                         type: array
                     type: object
+                  priority_thresholds:
+                    description: |-
+                      Optional. For supported licenses, defines thresholds with strict limits for
+                      when to drop new consumption of the license for a pool. Only
+                      `PERSISTED_CARDINALITY_STANDARD` and `PERSISTED_CARDINALITY_HISTOGRAM` are
+                      supported. See the [product documentation](https://docs.chronosphere.io/control/shaping/shape-metrics/quotas/define-pools#pool-thresholds)
+                      for more information.
+                    items:
+                      description: |-
+                        AllocationThresholds Thresholds define strict quota limits for each metrics license.
+
+
+                        swagger:model AllocationThresholds
+                      properties:
+                        all_priorities:
+                          description: all priorities
+                          properties:
+                            fixed_value:
+                              description: Threshold expressed as a fixed value of
+                                the license.
+                              type: string
+                            percent_of_pool_allocation:
+                              description: |-
+                                Threshold expressed as a percent of the license allocated to a pool. A value
+                                of `100` represents a threshold that is the pool's full allocation. Values
+                                over `100` indicate thresholds that exceed the pool's allocation. For
+                                example, a value of `50` represents a threshold that is half the pool's
+                                allocation, and a value of `200` represents a threshold that is double the
+                                pool's allocation.
+                              type: number
+                          type: object
+                        default_and_low_priority:
+                          description: default and low priority
+                          properties:
+                            fixed_value:
+                              description: Threshold expressed as a fixed value of
+                                the license.
+                              type: string
+                            percent_of_pool_allocation:
+                              description: |-
+                                Threshold expressed as a percent of the license allocated to a pool. A value
+                                of `100` represents a threshold that is the pool's full allocation. Values
+                                over `100` indicate thresholds that exceed the pool's allocation. For
+                                example, a value of `50` represents a threshold that is half the pool's
+                                allocation, and a value of `200` represents a threshold that is double the
+                                pool's allocation.
+                              type: number
+                          type: object
+                        license:
+                          description: license
+                          type: string
+                        low_priority:
+                          description: low priority
+                          properties:
+                            fixed_value:
+                              description: Threshold expressed as a fixed value of
+                                the license.
+                              type: string
+                            percent_of_pool_allocation:
+                              description: |-
+                                Threshold expressed as a percent of the license allocated to a pool. A value
+                                of `100` represents a threshold that is the pool's full allocation. Values
+                                over `100` indicate thresholds that exceed the pool's allocation. For
+                                example, a value of `50` represents a threshold that is half the pool's
+                                allocation, and a value of `200` represents a threshold that is double the
+                                pool's allocation.
+                              type: number
+                          type: object
+                      type: object
+                    type: array
                 type: object
               pools:
-                description: Optional pools.
+                description: Optional. Defines additional pools, which can't exceed
+                  20 pools.
                 items:
                   description: |-
                     ResourcePoolsPool resource pools pool
@@ -124,17 +291,113 @@ spec:
                     allocation:
                       description: allocation
                       properties:
+                        fixed_values:
+                          description: |-
+                            Optional. Specifies overrides for the `percent_of_license` allocations for
+                            specified licenses. When defining fixed values for a license, all pools must
+                            have an explicit fixed value specification for that given license. The default
+                            pool receives all remaining quota left within the license, after subtracting
+                            the sum of fixed values across pools for that license.
+                          items:
+                            description: |-
+                              AllocationFixedValue allocation fixed value
+
+
+                              swagger:model AllocationFixedValue
+                            properties:
+                              license:
+                                description: license
+                                type: string
+                              value:
+                                description: value
+                                type: string
+                            type: object
+                          type: array
                         percent_of_license:
                           description: |-
-                            Percentage of the license to allocate to this pool. Must be between 0
-                            and 100 inclusive. The percent_of_license values across all pools
-                            (including the default pool) must add up to exactly 100.
+                            Percent of the license to allocate to this pool. This value must be between
+                            `0` and `100`, inclusive. The `percent_of_license` values across all pools,
+                            excluding the default pool, must be less than or equal to 100. The
+                            `default_pool` receives any remaining allocation, so you don't need to specify
+                            a value for it explicitly. If you specify an allocation for the
+                            `default_pool`, the sum of `percent_of_license` across all pools (including
+                            the default pool) must exactly equal `100`.
                           type: number
+                        priority_thresholds:
+                          description: |-
+                            Defines thresholds with strict limits for when to drop new consumption of the
+                            persisted cardinality license for a pool. Setting `priority_thresholds` is
+                            required to set limits for cardinality licenses. Only
+                            `PERSISTED_CARDINALITY_STANDARD` and `PERSISTED_CARDINALITY_HISTOGRAM` are
+                            supported.
+                          items:
+                            description: |-
+                              AllocationThresholds Thresholds define strict quota limits for each metrics license.
+
+
+                              swagger:model AllocationThresholds
+                            properties:
+                              all_priorities:
+                                description: all priorities
+                                properties:
+                                  fixed_value:
+                                    description: Threshold expressed as a fixed value
+                                      of the license.
+                                    type: string
+                                  percent_of_pool_allocation:
+                                    description: |-
+                                      Threshold expressed as a percent of the license allocated to a pool. A value
+                                      of `100` represents a threshold that is the pool's full allocation. Values
+                                      over `100` indicate thresholds that exceed the pool's allocation. For
+                                      example, a value of `50` represents a threshold that is half the pool's
+                                      allocation, and a value of `200` represents a threshold that is double the
+                                      pool's allocation.
+                                    type: number
+                                type: object
+                              default_and_low_priority:
+                                description: default and low priority
+                                properties:
+                                  fixed_value:
+                                    description: Threshold expressed as a fixed value
+                                      of the license.
+                                    type: string
+                                  percent_of_pool_allocation:
+                                    description: |-
+                                      Threshold expressed as a percent of the license allocated to a pool. A value
+                                      of `100` represents a threshold that is the pool's full allocation. Values
+                                      over `100` indicate thresholds that exceed the pool's allocation. For
+                                      example, a value of `50` represents a threshold that is half the pool's
+                                      allocation, and a value of `200` represents a threshold that is double the
+                                      pool's allocation.
+                                    type: number
+                                type: object
+                              license:
+                                description: license
+                                type: string
+                              low_priority:
+                                description: low priority
+                                properties:
+                                  fixed_value:
+                                    description: Threshold expressed as a fixed value
+                                      of the license.
+                                    type: string
+                                  percent_of_pool_allocation:
+                                    description: |-
+                                      Threshold expressed as a percent of the license allocated to a pool. A value
+                                      of `100` represents a threshold that is the pool's full allocation. Values
+                                      over `100` indicate thresholds that exceed the pool's allocation. For
+                                      example, a value of `50` represents a threshold that is half the pool's
+                                      allocation, and a value of `200` represents a threshold that is double the
+                                      pool's allocation.
+                                    type: number
+                                type: object
+                            type: object
+                          type: array
                       type: object
                     filters:
                       description: |-
-                        Required filters which define which metrics map to this pool, where any
-                        metric which matches at least one filter will map to the pool.
+                        Filters that define which metrics map to this pool, where any metric that
+                        matches at least one filter will map to the pool.
                       items:
                         description: |-
                           Configv1LabelFilter configv1 label filter
@@ -144,27 +407,27 @@ spec:
                         properties:
                           name:
                             description: |-
-                              Name of the label to match.
+                              The name of the label to match.
                               Example: job
                             type: string
                           value_glob:
                             description: |-
-                              Glob value of the label to match.
+                              The glob value of the label to match.
                               Example: myservice*
                             type: string
                         type: object
                       type: array
                     name:
-                      description: Required name of the pool. Must be unique.
+                      description: Name of the pool, which must be unique.
                       type: string
                     priorities:
                       description: priorities
                       properties:
                         high_priority_filters:
                           description: |-
-                            Required filters which define which metrics are high priority, where any
-                            metric which matches at least one filter is considered high priority.
-                            High priority metrics are dropped last when the license limit is exceeded.
+                            Optional. Filters that define which metrics are high priority. Any metric that
+                            matches at least one filter is considered high priority. High priority metrics
+                            are dropped last when the license limit is exceeded.
                           items:
                             description: |-
                               Configv1LabelFilter configv1 label filter
@@ -174,21 +437,21 @@ spec:
                             properties:
                               name:
                                 description: |-
-                                  Name of the label to match.
+                                  The name of the label to match.
                                   Example: job
                                 type: string
                               value_glob:
                                 description: |-
-                                  Glob value of the label to match.
+                                  The glob value of the label to match.
                                   Example: myservice*
                                 type: string
                             type: object
                           type: array
                         low_priority_filters:
                           description: |-
-                            Required filters which define which metrics are low priority, where any
-                            metric which matches at least one filter is considered low priority. Low
-                            priority metrics are dropped first when the license limit is exceeded.
+                            Optional. Filters that define which metrics are low priority. Any metric that
+                            matches at least one filter is considered low priority. Low priority metrics
+                            are dropped first when the license limit is exceeded.
                           items:
                             description: |-
                               Configv1LabelFilter configv1 label filter
@@ -198,12 +461,12 @@ spec:
                             properties:
                               name:
                                 description: |-
-                                  Name of the label to match.
+                                  The name of the label to match.
                                   Example: job
                                 type: string
                               value_glob:
                                 description: |-
-                                  Glob value of the label to match.
+                                  The glob value of the label to match.
                                   Example: myservice*
                                 type: string
                             type: object

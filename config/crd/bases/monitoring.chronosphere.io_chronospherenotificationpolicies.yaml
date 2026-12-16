@@ -43,8 +43,8 @@ spec:
             properties:
               bucket_slug:
                 description: |-
-                  Slug of the bucket the notification policy belongs to. Required if
-                  team_slug is not set.
+                  The slug of the bucket that the notification policy belongs to. Required if
+                  `team_slug` is not set.
                 type: string
               created_at:
                 description: |-
@@ -52,8 +52,8 @@ spec:
                   Read Only: true
                 type: string
               name:
-                description: Required name of the NotificationPolicy. May be modified
-                  after the NotificationPolicy is created.
+                description: The name of the NotificationPolicy. You can modify this
+                  value after the NotificationPolicy is created.
                 type: string
               routes:
                 description: routes
@@ -64,6 +64,111 @@ spec:
                       critical:
                         description: critical
                         properties:
+                          destinations:
+                            description: Notification destinations. Cannot be set
+                              if notifier_slugs is set.
+                            items:
+                              description: |-
+                                RoutesDestination routes destination
+
+
+                                swagger:model RoutesDestination
+                              properties:
+                                disable_resolves:
+                                  description: |-
+                                    If true, do not send notifications when alerts resolve.
+                                    Defaults to false (resolve notifications are sent).
+                                  type: boolean
+                                email:
+                                  description: email
+                                  properties:
+                                    addresses:
+                                      description: The email addresses to send notifications
+                                        to.
+                                      items:
+                                        type: string
+                                      type: array
+                                  type: object
+                                ops_genie:
+                                  description: ops genie
+                                  properties:
+                                    external_connection_slug:
+                                      description: The slug of the ExternalConnection
+                                        that holds OpsGenie credentials.
+                                      type: string
+                                  type: object
+                                pagerduty:
+                                  description: pagerduty
+                                  properties:
+                                    external_connection_slug:
+                                      description: The slug of the ExternalConnection
+                                        that holds PagerDuty credentials.
+                                      type: string
+                                  type: object
+                                slack:
+                                  description: slack
+                                  properties:
+                                    channels:
+                                      description: The Slack channels to send notifications
+                                        to.
+                                      items:
+                                        type: string
+                                      type: array
+                                    external_connection_slug:
+                                      description: The slug of the ExternalConnection
+                                        that holds Slack credentials.
+                                      type: string
+                                  type: object
+                                victor_ops:
+                                  description: victor ops
+                                  properties:
+                                    external_connection_slug:
+                                      description: The slug of the ExternalConnection
+                                        that holds VictorOps credentials.
+                                      type: string
+                                    routing_keys:
+                                      description: |-
+                                        The VictorOps routing keys that determine where notifications are routed.
+                                        A separate notification is sent for each routing key.
+                                      items:
+                                        type: string
+                                      type: array
+                                  type: object
+                                webhook:
+                                  description: webhook
+                                  properties:
+                                    external_connection_slug:
+                                      description: The slug of the ExternalConnection
+                                        that holds webhook credentials.
+                                      type: string
+                                    query_parameters:
+                                      description: |-
+                                        Query parameters to add to the webhook URL.
+                                        If the webhook URL already contains parameters, these will be appended.
+                                      items:
+                                        description: |-
+                                          WebhookTargetQueryParameter webhook target query parameter
+
+
+                                          swagger:model WebhookTargetQueryParameter
+                                        properties:
+                                          key:
+                                            description: key
+                                            type: string
+                                          value:
+                                            description: value
+                                            type: string
+                                        type: object
+                                      type: array
+                                  type: object
+                              type: object
+                            type: array
+                          disable_repeat:
+                            description: |-
+                              If true, alerts are notified once and on state changes (new firing alerts,
+                              resolves) but are never re-sent on the repeat_interval timer.
+                              Defaults to false (alerts repeat on repeat_interval_secs).
+                            type: boolean
                           group_by:
                             description: group by
                             properties:
@@ -77,19 +182,125 @@ spec:
                                 type: array
                             type: object
                           notifier_slugs:
-                            description: Slugs of notifiers that will receive the
-                              alerts.
+                            description: The slugs of the notifiers that will receive
+                              the alerts.
                             items:
                               type: string
                             type: array
                           repeat_interval_secs:
-                            description: Frequency at which to resend alerts.
+                            description: The frequency at which to resend alerts.
+                              Ignored when disable_repeat is true.
                             format: int32
                             type: integer
                         type: object
                       warn:
                         description: warn
                         properties:
+                          destinations:
+                            description: Notification destinations. Cannot be set
+                              if notifier_slugs is set.
+                            items:
+                              description: |-
+                                RoutesDestination routes destination
+
+
+                                swagger:model RoutesDestination
+                              properties:
+                                disable_resolves:
+                                  description: |-
+                                    If true, do not send notifications when alerts resolve.
+                                    Defaults to false (resolve notifications are sent).
+                                  type: boolean
+                                email:
+                                  description: email
+                                  properties:
+                                    addresses:
+                                      description: The email addresses to send notifications
+                                        to.
+                                      items:
+                                        type: string
+                                      type: array
+                                  type: object
+                                ops_genie:
+                                  description: ops genie
+                                  properties:
+                                    external_connection_slug:
+                                      description: The slug of the ExternalConnection
+                                        that holds OpsGenie credentials.
+                                      type: string
+                                  type: object
+                                pagerduty:
+                                  description: pagerduty
+                                  properties:
+                                    external_connection_slug:
+                                      description: The slug of the ExternalConnection
+                                        that holds PagerDuty credentials.
+                                      type: string
+                                  type: object
+                                slack:
+                                  description: slack
+                                  properties:
+                                    channels:
+                                      description: The Slack channels to send notifications
+                                        to.
+                                      items:
+                                        type: string
+                                      type: array
+                                    external_connection_slug:
+                                      description: The slug of the ExternalConnection
+                                        that holds Slack credentials.
+                                      type: string
+                                  type: object
+                                victor_ops:
+                                  description: victor ops
+                                  properties:
+                                    external_connection_slug:
+                                      description: The slug of the ExternalConnection
+                                        that holds VictorOps credentials.
+                                      type: string
+                                    routing_keys:
+                                      description: |-
+                                        The VictorOps routing keys that determine where notifications are routed.
+                                        A separate notification is sent for each routing key.
+                                      items:
+                                        type: string
+                                      type: array
+                                  type: object
+                                webhook:
+                                  description: webhook
+                                  properties:
+                                    external_connection_slug:
+                                      description: The slug of the ExternalConnection
+                                        that holds webhook credentials.
+                                      type: string
+                                    query_parameters:
+                                      description: |-
+                                        Query parameters to add to the webhook URL.
+                                        If the webhook URL already contains parameters, these will be appended.
+                                      items:
+                                        description: |-
+                                          WebhookTargetQueryParameter webhook target query parameter
+
+
+                                          swagger:model WebhookTargetQueryParameter
+                                        properties:
+                                          key:
+                                            description: key
+                                            type: string
+                                          value:
+                                            description: value
+                                            type: string
+                                        type: object
+                                      type: array
+                                  type: object
+                              type: object
+                            type: array
+                          disable_repeat:
+                            description: |-
+                              If true, alerts are notified once and on state changes (new firing alerts,
+                              resolves) but are never re-sent on the repeat_interval timer.
+                              Defaults to false (alerts repeat on repeat_interval_secs).
+                            type: boolean
                           group_by:
                             description: group by
                             properties:
@@ -103,23 +314,25 @@ spec:
                                 type: array
                             type: object
                           notifier_slugs:
-                            description: Slugs of notifiers that will receive the
-                              alerts.
+                            description: The slugs of the notifiers that will receive
+                              the alerts.
                             items:
                               type: string
                             type: array
                           repeat_interval_secs:
-                            description: Frequency at which to resend alerts.
+                            description: The frequency at which to resend alerts.
+                              Ignored when disable_repeat is true.
                             format: int32
                             type: integer
                         type: object
                     type: object
                   overrides:
                     description: |-
-                      Optional list of overrides to use for alerts having matching labels.
-                      Each override defines labels that potentially match an alert's labels.
-                      If one or more overrides match an alert, the notifiers of the first matching
-                      override are used instead of the defaults.
+                      A list of overrides to use for alert notification policies. Each
+                      override defines the labels that potentially match an alert. If an alert has
+                      matching labels, the override notification policy is used for that alert
+                      instead of the default notification policy. If multiple overrides match
+                      the same alert, the first matching override notification policy is used.
                     items:
                       description: |-
                         NotificationPolicyRoutesOverride notification policy routes override
@@ -129,8 +342,8 @@ spec:
                       properties:
                         alert_label_matchers:
                           description: |-
-                            Set of matchers on an alert's labels.
-                            If all labels match then the override notifiers apply.
+                            The alert labels to match against. If an alert matches all of these labels,
+                            the override notifier is applied to that alert.
                           items:
                             description: |-
                               Configv1LabelMatcher configv1 label matcher
@@ -139,15 +352,18 @@ spec:
                               swagger:model configv1LabelMatcher
                             properties:
                               name:
-                                description: name always matches against an exact
-                                  label name.
+                                description: |-
+                                  The name of the label to match against. This always matches against an
+                                  exact label name, regardless of the value of `type`.
                                 type: string
                               type:
                                 description: type
                                 type: string
                               value:
-                                description: value matches against a label value based
-                                  on the configured type.
+                                description: |-
+                                  The value of the label to match against. If `type` is set to `EXACT`, this
+                                  matches against an exact label value. If `type` is set to `REGEX`, this
+                                  parameter is treated as a regular expression for parsing label values.
                                 type: string
                             type: object
                           type: array
@@ -157,6 +373,111 @@ spec:
                             critical:
                               description: critical
                               properties:
+                                destinations:
+                                  description: Notification destinations. Cannot be
+                                    set if notifier_slugs is set.
+                                  items:
+                                    description: |-
+                                      RoutesDestination routes destination
+
+
+                                      swagger:model RoutesDestination
+                                    properties:
+                                      disable_resolves:
+                                        description: |-
+                                          If true, do not send notifications when alerts resolve.
+                                          Defaults to false (resolve notifications are sent).
+                                        type: boolean
+                                      email:
+                                        description: email
+                                        properties:
+                                          addresses:
+                                            description: The email addresses to send
+                                              notifications to.
+                                            items:
+                                              type: string
+                                            type: array
+                                        type: object
+                                      ops_genie:
+                                        description: ops genie
+                                        properties:
+                                          external_connection_slug:
+                                            description: The slug of the ExternalConnection
+                                              that holds OpsGenie credentials.
+                                            type: string
+                                        type: object
+                                      pagerduty:
+                                        description: pagerduty
+                                        properties:
+                                          external_connection_slug:
+                                            description: The slug of the ExternalConnection
+                                              that holds PagerDuty credentials.
+                                            type: string
+                                        type: object
+                                      slack:
+                                        description: slack
+                                        properties:
+                                          channels:
+                                            description: The Slack channels to send
+                                              notifications to.
+                                            items:
+                                              type: string
+                                            type: array
+                                          external_connection_slug:
+                                            description: The slug of the ExternalConnection
+                                              that holds Slack credentials.
+                                            type: string
+                                        type: object
+                                      victor_ops:
+                                        description: victor ops
+                                        properties:
+                                          external_connection_slug:
+                                            description: The slug of the ExternalConnection
+                                              that holds VictorOps credentials.
+                                            type: string
+                                          routing_keys:
+                                            description: |-
+                                              The VictorOps routing keys that determine where notifications are routed.
+                                              A separate notification is sent for each routing key.
+                                            items:
+                                              type: string
+                                            type: array
+                                        type: object
+                                      webhook:
+                                        description: webhook
+                                        properties:
+                                          external_connection_slug:
+                                            description: The slug of the ExternalConnection
+                                              that holds webhook credentials.
+                                            type: string
+                                          query_parameters:
+                                            description: |-
+                                              Query parameters to add to the webhook URL.
+                                              If the webhook URL already contains parameters, these will be appended.
+                                            items:
+                                              description: |-
+                                                WebhookTargetQueryParameter webhook target query parameter
+
+
+                                                swagger:model WebhookTargetQueryParameter
+                                              properties:
+                                                key:
+                                                  description: key
+                                                  type: string
+                                                value:
+                                                  description: value
+                                                  type: string
+                                              type: object
+                                            type: array
+                                        type: object
+                                    type: object
+                                  type: array
+                                disable_repeat:
+                                  description: |-
+                                    If true, alerts are notified once and on state changes (new firing alerts,
+                                    resolves) but are never re-sent on the repeat_interval timer.
+                                    Defaults to false (alerts repeat on repeat_interval_secs).
+                                  type: boolean
                                 group_by:
                                   description: group by
                                   properties:
@@ -170,19 +491,125 @@ spec:
                                       type: array
                                   type: object
                                 notifier_slugs:
-                                  description: Slugs of notifiers that will receive
-                                    the alerts.
+                                  description: The slugs of the notifiers that will
+                                    receive the alerts.
                                   items:
                                     type: string
                                   type: array
                                 repeat_interval_secs:
-                                  description: Frequency at which to resend alerts.
+                                  description: The frequency at which to resend alerts.
+                                    Ignored when disable_repeat is true.
                                   format: int32
                                   type: integer
                               type: object
                             warn:
                               description: warn
                               properties:
+                                destinations:
+                                  description: Notification destinations. Cannot be
+                                    set if notifier_slugs is set.
+                                  items:
+                                    description: |-
+                                      RoutesDestination routes destination
+
+
+                                      swagger:model RoutesDestination
+                                    properties:
+                                      disable_resolves:
+                                        description: |-
+                                          If true, do not send notifications when alerts resolve.
+                                          Defaults to false (resolve notifications are sent).
+                                        type: boolean
+                                      email:
+                                        description: email
+                                        properties:
+                                          addresses:
+                                            description: The email addresses to send
+                                              notifications to.
+                                            items:
+                                              type: string
+                                            type: array
+                                        type: object
+                                      ops_genie:
+                                        description: ops genie
+                                        properties:
+                                          external_connection_slug:
+                                            description: The slug of the ExternalConnection
+                                              that holds OpsGenie credentials.
+                                            type: string
+                                        type: object
+                                      pagerduty:
+                                        description: pagerduty
+                                        properties:
+                                          external_connection_slug:
+                                            description: The slug of the ExternalConnection
+                                              that holds PagerDuty credentials.
+                                            type: string
+                                        type: object
+                                      slack:
+                                        description: slack
+                                        properties:
+                                          channels:
+                                            description: The Slack channels to send
+                                              notifications to.
+                                            items:
+                                              type: string
+                                            type: array
+                                          external_connection_slug:
+                                            description: The slug of the ExternalConnection
+                                              that holds Slack credentials.
+                                            type: string
+                                        type: object
+                                      victor_ops:
+                                        description: victor ops
+                                        properties:
+                                          external_connection_slug:
+                                            description: The slug of the ExternalConnection
+                                              that holds VictorOps credentials.
+                                            type: string
+                                          routing_keys:
+                                            description: |-
+                                              The VictorOps routing keys that determine where notifications are routed.
+                                              A separate notification is sent for each routing key.
+                                            items:
+                                              type: string
+                                            type: array
+                                        type: object
+                                      webhook:
+                                        description: webhook
+                                        properties:
+                                          external_connection_slug:
+                                            description: The slug of the ExternalConnection
+                                              that holds webhook credentials.
+                                            type: string
+                                          query_parameters:
+                                            description: |-
+                                              Query parameters to add to the webhook URL.
+                                              If the webhook URL already contains parameters, these will be appended.
+                                            items:
+                                              description: |-
+                                                WebhookTargetQueryParameter webhook target query parameter
+
+
+                                                swagger:model WebhookTargetQueryParameter
+                                              properties:
+                                                key:
+                                                  description: key
+                                                  type: string
+                                                value:
+                                                  description: value
+                                                  type: string
+                                              type: object
+                                            type: array
+                                        type: object
+                                    type: object
+                                  type: array
+                                disable_repeat:
+                                  description: |-
+                                    If true, alerts are notified once and on state changes (new firing alerts,
+                                    resolves) but are never re-sent on the repeat_interval timer.
+                                    Defaults to false (alerts repeat on repeat_interval_secs).
+                                  type: boolean
                                 group_by:
                                   description: group by
                                   properties:
@@ -196,13 +623,14 @@ spec:
                                       type: array
                                   type: object
                                 notifier_slugs:
-                                  description: Slugs of notifiers that will receive
-                                    the alerts.
+                                  description: The slugs of the notifiers that will
+                                    receive the alerts.
                                   items:
                                     type: string
                                   type: array
                                 repeat_interval_secs:
-                                  description: Frequency at which to resend alerts.
+                                  description: The frequency at which to resend alerts.
+                                    Ignored when disable_repeat is true.
                                   format: int32
                                   type: integer
                               type: object
@@ -211,14 +639,14 @@ spec:
                     type: array
                 type: object
               slug:
-                description: Unique identifier of the NotificationPolicy. If slug
-                  is not provided, one will be generated based of the name field.
-                  Cannot be modified after the NotificationPolicy is created.
+                description: The unique identifier of the NotificationPolicy. If a
+                  `slug` isn't provided, one is generated based on the `name` field.
+                  You can't modify this field after the NotificationPolicy is created.
                 type: string
               team_slug:
                 description: |-
-                  Slug of the team the notification policy belongs to. Required if
-                  bucket_slug is not set.
+                  The slug of the team that the notification policy belongs to. Required if
+                  `bucket_slug` is not set.
                 type: string
               updated_at:
                 description: |-

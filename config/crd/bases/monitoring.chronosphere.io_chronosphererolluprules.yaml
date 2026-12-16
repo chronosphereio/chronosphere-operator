@@ -48,7 +48,7 @@ spec:
                 description: aggregation
                 type: string
               bucket_slug:
-                description: Required slug of the bucket the RollupRule belongs to.
+                description: The slug of the bucket the RollupRule belongs to.
                 type: string
               created_at:
                 description: |-
@@ -56,21 +56,55 @@ spec:
                   Read Only: true
                 type: string
               drop_raw:
-                description: Defines whether to automatically generate drop rules
-                  for this rollup.
+                description: |-
+                  Defines whether to automatically generate drop rules for this rollup rule. Set
+                  to `true` to remove raw metrics that match this rollup rule. Default: `false`.
                 type: boolean
               expansive_match:
                 description: |-
-                  Enables expansive label matching behavior for the provided filters and
-                  label_policy.keep or graphite_label_policy.replace (if set). By default
-                  (expansive_match=false), a series matches and aggregates only if each label
-                  defined by filters and label_policy.keep or graphite_label_policy.replace
-                  (respectively) exist in said series. Setting expansive_match=true removes
-                  this restriction.
+                  **DEPRECATED**.
+                  A series matches and aggregates only if each label defined by filters and
+                  `label_policy.keep` or `graphite_label_policy.replace` (respectively) exist in
+                  the series. Setting `expansive_match=true` removes this restriction. Default:
+                  `expansive_match=false`.
+
+
+                  If `false`, a series matches and aggregates only if each label defined by the
+                  provided `filters` and the `label_policy.keep` or
+                  `graphite_label_policy.replace` settings exist in the series.
                 type: boolean
               filters:
-                description: Filters that determine to which metrics to apply the
-                  rule.
+                description: |-
+                  Filters incoming metrics by label. If multiple label filters are specified, an
+                  incoming metric must match every label filter to match the rule. Label values
+                  support glob patterns, including matching multiple patterns with an `OR`, such
+                  as `service:{svc1,svc2}`. These special filters are available for matching
+                  metrics by non-label request metadata:
+                   * `__metric_type__`: Matches the incoming metric's [Cortex XCOR
+                     metric
+                     type](https://docs.chronosphere.io/control/shaping/shape-metrics/types#observability-platform-types).
+                     This is the recommended method for filtering on metric type. Valid values:
+                     `cumulative_counter`, `cumulative_exponential_histogram`, `delta_counter`,
+                     `delta_exponential_histogram`, `gauge`, `measurement`.
+                   * `__metric_source__`: Matches the incoming metric's [source
+                     format](https://docs.chronosphere.io/control/shaping/shape-metrics/types#supported-formats).
+                     Valid values: `carbon`, `chrono_gcp`, `dogstatsd`, `open_metrics`,
+                     `open_telemetry`, `prometheus`, `signalfx`, `statsd`, `wavefront`.
+                   * `__m3_prom_type__`: When ingesting metric data with Prometheus, matches the
+                     incoming metric's [Prometheus metric
+                     type](https://docs.chronosphere.io/control/shaping/shape-metrics/types#prometheus). Valid
+                     values: `counter`, `gauge`, `histogram`, `gauge_histogram`, `summary`,
+                     `info`, `state_set`, `quantile`.
+                   * `__otel_type__`: When ingesting with OpenTelemetry, matches on the incoming
+                     metric's [OpenTelemetry metric
+                     type](https://docs.chronosphere.io/control/shaping/shape-metrics/types#opentelemetry).
+                     Valid values: `sum`, `monotonic_sum`, `gauge`, `histogram`, `exp_histogram`,
+                    `summary`. For example, the following filter matches any cumulative counter
+                    metric with a `service=gateway` label whose metric name starts with
+                    `http_requests_`:
+                  ```
+                  __metric_type__:cumulative_counter service:gateway __name__:http_requests_*
+                  ```
                 items:
                   description: |-
                     Configv1LabelFilter configv1 label filter
@@ -80,12 +114,12 @@ spec:
                   properties:
                     name:
                       description: |-
-                        Name of the label to match.
+                        The name of the label to match.
                         Example: job
                       type: string
                     value_glob:
                       description: |-
-                        Glob value of the label to match.
+                        The glob value of the label to match.
                         Example: myservice*
                       type: string
                   type: object
@@ -95,9 +129,8 @@ spec:
                 properties:
                   replace:
                     description: |-
-                      Required list of labels to replace. Useful for discarding
-                      high-cardinality values while still preserving the original positions of
-                      the Graphite metric.
+                      List of labels to replace. Use to discard high-cardinality values while still
+                      preserving the original positions of the Graphite metric.
                     items:
                       description: |-
                         GraphiteLabelPolicyReplace graphite label policy replace
@@ -107,13 +140,13 @@ spec:
                       properties:
                         name:
                           description: |-
-                            Required name of the label whose value should be replaced. Only
-                            `__gX__` labels are allowed (aka positional Graphite labels).
+                            Name of the label to replace the value for. Only positional Graphite labels
+                            such as `__gX__` are allowed.
                             Example: __g1__
                           type: string
                         new_value:
                           description: |-
-                            Required new value of the replaced label.
+                            New value of the replaced label.
                             Example: ALL_HOSTS
                           type: string
                       type: object
@@ -121,30 +154,39 @@ spec:
                 type: object
               interval:
                 description: |-
-                  Interval between aggregated data points, equivalent to the resolution
-                  field in storage policy. If set, then the storage_policy field can't be
-                  set.
+                  Optional. Sets a custom interval that defines the amount of
+                  time between aggregated data points. Intervals are based on your
+                  [retention policy](https://docs.chronosphere.io/administer/limits-licensing/licensing).
+                  This field was known as `storage_policies` in version
+                  0.286.0-2023-01-06-release.1
+                  and earlier.
                 type: string
               label_policy:
                 description: label policy
                 properties:
                   discard:
                     description: |-
-                      Labels that should be discarded in the output metric. If set, then the
-                      keep field must be empty.
+                      Labels to discard in the output metric. If set, the `keep` field must be
+                      empty.
                     items:
                       type: string
                     type: array
                   keep:
                     description: |-
-                      Labels that should be retained in the output metric. If set, then the
-                      discard field must be empty.
+                      Labels to retain in the output metric. If set, the `discard` field must
+                      be empty.
                     items:
                       type: string
                     type: array
                 type: object
               metric_name:
-                description: Name of the new metric created as a result of the rollup.
+                description: |-
+                  The name of the new metric to create and persist to the database. You can use
+                  the template string `{{.MetricName }}` to create a new metric name that
+                  references the original metric name. For example, `new_metric: '{{ .MetricName
+                  }}:by_instance'` outputs a metric with the name `my_metric:by_instance` if the
+                  matched metric is `my_metric`.
+                  This field is optional for Graphite rollup rules.
                 type: string
               metric_type:
                 description: metric type
@@ -153,22 +195,29 @@ spec:
                 description: mode
                 type: string
               name:
-                description: Required name of the RollupRule. May be modified after
-                  the RollupRule is created.
-                type: string
-              slug:
-                description: Unique identifier of the RollupRule. If slug is not provided,
-                  one will be generated based of the name field. Cannot be modified
+                description: The name of the RollupRule. You can modify this value
                   after the RollupRule is created.
+                type: string
+              skip_on_conflict:
+                description: |-
+                  If true, this rollup rule is skipped if another rollup rule produces a
+                  metric with the same output name. Use this flag to write rollup rules that
+                  produce metrics only if no other rollup rule produces a series with the
+                  same name.
+                type: boolean
+              slug:
+                description: The unique identifier of the RollupRule. If a `slug`
+                  isn't provided, one is generated based on the `name` field. You
+                  can't modify this field after the RollupRule is created.
                 type: string
               storage_policy:
                 description: storage policy
                 properties:
                   resolution:
-                    description: Required resolution of the aggregated metrics.
+                    description: Resolution of the aggregated metrics.
                     type: string
                   retention:
-                    description: Required retention of the aggregated metrics.
+                    description: Retention of the aggregated metrics.
                     type: string
                 type: object
               updated_at:

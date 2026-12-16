@@ -26,39 +26,80 @@ type Configv1RollupRule struct {
 	// aggregation
 	Aggregation Configv1AggregationType `json:"aggregation,omitempty"`
 
-	// Required slug of the bucket the RollupRule belongs to.
+	// The slug of the bucket the RollupRule belongs to.
 	BucketSlug string `json:"bucket_slug,omitempty"`
 
 	// Timestamp of when the RollupRule was created. Cannot be set by clients.
 	// Read Only: true
 	CreatedAt string `json:"created_at,omitempty"`
 
-	// Defines whether to automatically generate drop rules for this rollup.
+	// Defines whether to automatically generate drop rules for this rollup rule. Set
+	// to `true` to remove raw metrics that match this rollup rule. Default: `false`.
 	DropRaw bool `json:"drop_raw,omitempty"`
 
-	// Enables expansive label matching behavior for the provided filters and
-	// label_policy.keep or graphite_label_policy.replace (if set). By default
-	// (expansive_match=false), a series matches and aggregates only if each label
-	// defined by filters and label_policy.keep or graphite_label_policy.replace
-	// (respectively) exist in said series. Setting expansive_match=true removes
-	// this restriction.
+	// **DEPRECATED**.
+	// A series matches and aggregates only if each label defined by filters and
+	// `label_policy.keep` or `graphite_label_policy.replace` (respectively) exist in
+	// the series. Setting `expansive_match=true` removes this restriction. Default:
+	// `expansive_match=false`.
+	//
+	// If `false`, a series matches and aggregates only if each label defined by the
+	// provided `filters` and the `label_policy.keep` or
+	// `graphite_label_policy.replace` settings exist in the series.
 	ExpansiveMatch bool `json:"expansive_match,omitempty"`
 
-	// Filters that determine to which metrics to apply the rule.
+	// Filters incoming metrics by label. If multiple label filters are specified, an
+	// incoming metric must match every label filter to match the rule. Label values
+	// support glob patterns, including matching multiple patterns with an `OR`, such
+	// as `service:{svc1,svc2}`. These special filters are available for matching
+	// metrics by non-label request metadata:
+	//  * `__metric_type__`: Matches the incoming metric's [Cortex XCOR
+	//    metric
+	//    type](https://docs.chronosphere.io/control/shaping/shape-metrics/types#observability-platform-types).
+	//    This is the recommended method for filtering on metric type. Valid values:
+	//    `cumulative_counter`, `cumulative_exponential_histogram`, `delta_counter`,
+	//    `delta_exponential_histogram`, `gauge`, `measurement`.
+	//  * `__metric_source__`: Matches the incoming metric's [source
+	//    format](https://docs.chronosphere.io/control/shaping/shape-metrics/types#supported-formats).
+	//    Valid values: `carbon`, `chrono_gcp`, `dogstatsd`, `open_metrics`,
+	//    `open_telemetry`, `prometheus`, `signalfx`, `statsd`, `wavefront`.
+	//  * `__m3_prom_type__`: When ingesting metric data with Prometheus, matches the
+	//    incoming metric's [Prometheus metric
+	//    type](https://docs.chronosphere.io/control/shaping/shape-metrics/types#prometheus). Valid
+	//    values: `counter`, `gauge`, `histogram`, `gauge_histogram`, `summary`,
+	//    `info`, `state_set`, `quantile`.
+	//  * `__otel_type__`: When ingesting with OpenTelemetry, matches on the incoming
+	//    metric's [OpenTelemetry metric
+	//    type](https://docs.chronosphere.io/control/shaping/shape-metrics/types#opentelemetry).
+	//    Valid values: `sum`, `monotonic_sum`, `gauge`, `histogram`, `exp_histogram`,
+	//   `summary`. For example, the following filter matches any cumulative counter
+	//   metric with a `service=gateway` label whose metric name starts with
+	//   `http_requests_`:
+	// ```
+	// __metric_type__:cumulative_counter service:gateway __name__:http_requests_*
+	// ```
 	Filters []*Configv1LabelFilter `json:"filters,omitempty"`
 
 	// graphite label policy
 	GraphiteLabelPolicy *RollupRuleGraphiteLabelPolicy `json:"graphite_label_policy,omitempty"`
 
-	// Interval between aggregated data points, equivalent to the resolution
-	// field in storage policy. If set, then the storage_policy field can't be
-	// set.
+	// Optional. Sets a custom interval that defines the amount of
+	// time between aggregated data points. Intervals are based on your
+	// [retention policy](https://docs.chronosphere.io/administer/limits-licensing/licensing).
+	// This field was known as `storage_policies` in version
+	// 0.286.0-2023-01-06-release.1
+	// and earlier.
 	Interval string `json:"interval,omitempty"`
 
 	// label policy
 	LabelPolicy *Configv1RollupRuleLabelPolicy `json:"label_policy,omitempty"`
 
-	// Name of the new metric created as a result of the rollup.
+	// The name of the new metric to create and persist to the database. You can use
+	// the template string `{{.MetricName }}` to create a new metric name that
+	// references the original metric name. For example, `new_metric: '{{ .MetricName
+	// }}:by_instance'` outputs a metric with the name `my_metric:by_instance` if the
+	// matched metric is `my_metric`.
+	// This field is optional for Graphite rollup rules.
 	MetricName string `json:"metric_name,omitempty"`
 
 	// metric type
@@ -67,10 +108,16 @@ type Configv1RollupRule struct {
 	// mode
 	Mode Configv1RollupRuleMode `json:"mode,omitempty"`
 
-	// Required name of the RollupRule. May be modified after the RollupRule is created.
+	// The name of the RollupRule. You can modify this value after the RollupRule is created.
 	Name string `json:"name,omitempty"`
 
-	// Unique identifier of the RollupRule. If slug is not provided, one will be generated based of the name field. Cannot be modified after the RollupRule is created.
+	// If true, this rollup rule is skipped if another rollup rule produces a
+	// metric with the same output name. Use this flag to write rollup rules that
+	// produce metrics only if no other rollup rule produces a series with the
+	// same name.
+	SkipOnConflict bool `json:"skip_on_conflict,omitempty"`
+
+	// The unique identifier of the RollupRule. If a `slug` isn't provided, one is generated based on the `name` field. You can't modify this field after the RollupRule is created.
 	Slug string `json:"slug,omitempty"`
 
 	// storage policy
