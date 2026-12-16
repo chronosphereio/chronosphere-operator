@@ -107,7 +107,7 @@ func (r *ChronosphereTeamReconciler) Reconcile(ctx context.Context, req ctrl.Req
 // SetupWithManager sets up the controller with the Manager.
 func (r *ChronosphereTeamReconciler) SetupWithManager(mgr ctrl.Manager) error {
 	return ctrl.NewControllerManagedBy(mgr).
-		For(&monitoringv1alpha1.ChronosphereTeam{}).
+		For(&monitoringv1alpha1.ChronosphereTeam{}, ignoreStatusWrites).
 		Complete(r)
 }
 
@@ -215,7 +215,9 @@ func (r *ChronosphereTeamReconciler) createExternalDependency(obj *monitoringv1a
 		Message:                 "Successfully created ChronosphereTeam with slug: " + obj.Spec.Slug,
 		LastProcessedGeneration: obj.ObjectMeta.Generation,
 	}
-	_ = r.Status().Update(ctx, obj)
+	if err := r.Status().Update(ctx, obj); err != nil {
+		return err
+	}
 
 	return nil
 }

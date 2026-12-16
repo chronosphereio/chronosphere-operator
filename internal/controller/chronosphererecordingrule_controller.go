@@ -107,7 +107,7 @@ func (r *ChronosphereRecordingRuleReconciler) Reconcile(ctx context.Context, req
 // SetupWithManager sets up the controller with the Manager.
 func (r *ChronosphereRecordingRuleReconciler) SetupWithManager(mgr ctrl.Manager) error {
 	return ctrl.NewControllerManagedBy(mgr).
-		For(&monitoringv1alpha1.ChronosphereRecordingRule{}).
+		For(&monitoringv1alpha1.ChronosphereRecordingRule{}, ignoreStatusWrites).
 		Complete(r)
 }
 
@@ -215,7 +215,9 @@ func (r *ChronosphereRecordingRuleReconciler) createExternalDependency(obj *moni
 		Message:                 "Successfully created ChronosphereRecordingRule with slug: " + obj.Spec.Slug,
 		LastProcessedGeneration: obj.ObjectMeta.Generation,
 	}
-	_ = r.Status().Update(ctx, obj)
+	if err := r.Status().Update(ctx, obj); err != nil {
+		return err
+	}
 
 	return nil
 }

@@ -107,7 +107,7 @@ func (r *ChronosphereNotifierReconciler) Reconcile(ctx context.Context, req ctrl
 // SetupWithManager sets up the controller with the Manager.
 func (r *ChronosphereNotifierReconciler) SetupWithManager(mgr ctrl.Manager) error {
 	return ctrl.NewControllerManagedBy(mgr).
-		For(&monitoringv1alpha1.ChronosphereNotifier{}).
+		For(&monitoringv1alpha1.ChronosphereNotifier{}, ignoreStatusWrites).
 		Complete(r)
 }
 
@@ -215,7 +215,9 @@ func (r *ChronosphereNotifierReconciler) createExternalDependency(obj *monitorin
 		Message:                 "Successfully created ChronosphereNotifier with slug: " + obj.Spec.Slug,
 		LastProcessedGeneration: obj.ObjectMeta.Generation,
 	}
-	_ = r.Status().Update(ctx, obj)
+	if err := r.Status().Update(ctx, obj); err != nil {
+		return err
+	}
 
 	return nil
 }

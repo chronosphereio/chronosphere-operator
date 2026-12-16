@@ -107,7 +107,7 @@ func (r *ChronosphereNotificationPolicyReconciler) Reconcile(ctx context.Context
 // SetupWithManager sets up the controller with the Manager.
 func (r *ChronosphereNotificationPolicyReconciler) SetupWithManager(mgr ctrl.Manager) error {
 	return ctrl.NewControllerManagedBy(mgr).
-		For(&monitoringv1alpha1.ChronosphereNotificationPolicy{}).
+		For(&monitoringv1alpha1.ChronosphereNotificationPolicy{}, ignoreStatusWrites).
 		Complete(r)
 }
 
@@ -215,7 +215,9 @@ func (r *ChronosphereNotificationPolicyReconciler) createExternalDependency(obj 
 		Message:                 "Successfully created ChronosphereNotificationPolicy with slug: " + obj.Spec.Slug,
 		LastProcessedGeneration: obj.ObjectMeta.Generation,
 	}
-	_ = r.Status().Update(ctx, obj)
+	if err := r.Status().Update(ctx, obj); err != nil {
+		return err
+	}
 
 	return nil
 }

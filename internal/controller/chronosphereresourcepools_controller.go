@@ -107,7 +107,7 @@ func (r *ChronosphereResourcePoolsReconciler) Reconcile(ctx context.Context, req
 // SetupWithManager sets up the controller with the Manager.
 func (r *ChronosphereResourcePoolsReconciler) SetupWithManager(mgr ctrl.Manager) error {
 	return ctrl.NewControllerManagedBy(mgr).
-		For(&monitoringv1alpha1.ChronosphereResourcePools{}).
+		For(&monitoringv1alpha1.ChronosphereResourcePools{}, ignoreStatusWrites).
 		Complete(r)
 }
 
@@ -140,7 +140,7 @@ func (r *ChronosphereResourcePoolsReconciler) deleteExternalDependency(obj *moni
 		logger.Info("Failed to delete ChronosphereResourcePools", "error", err, "response", resp)
 		obj.Status = monitoringv1alpha1.ChronosphereResourcePoolsStatus{
 			State:   "Failed",
-			Message: "Failed to delete ChronosphereResourcePools with response: " + resp.String(),
+			Message: "Failed to delete ChronosphereResourcePools with error: " + err.Error(),
 		}
 		_ = r.Status().Update(ctx, obj)
 		return err
@@ -199,7 +199,7 @@ func (r *ChronosphereResourcePoolsReconciler) createExternalDependency(obj *moni
 		logger.Info("Failed to create ChronosphereResourcePools", "error", err, "response", resp)
 		obj.Status = monitoringv1alpha1.ChronosphereResourcePoolsStatus{
 			State:   "Failed",
-			Message: "Failed to create ChronosphereResourcePools with response: " + resp.String(),
+			Message: "Failed to create ChronosphereResourcePools with error: " + err.Error(),
 		}
 		_ = r.Status().Update(ctx, obj)
 		return err
@@ -211,7 +211,9 @@ func (r *ChronosphereResourcePoolsReconciler) createExternalDependency(obj *moni
 		Message:                 "Successfully created ChronosphereResourcePools",
 		LastProcessedGeneration: obj.ObjectMeta.Generation,
 	}
-	_ = r.Status().Update(ctx, obj)
+	if err := r.Status().Update(ctx, obj); err != nil {
+		return err
+	}
 
 	return nil
 }

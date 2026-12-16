@@ -18,8 +18,12 @@ package controller
 
 import (
 	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"testing"
 
 	. "github.com/onsi/ginkgo/v2"
@@ -43,6 +47,7 @@ import (
 var cfg *rest.Config
 var k8sClient client.Client
 var testEnv *envtest.Environment
+var configAPI *fakeConfigAPI
 
 func TestControllers(t *testing.T) {
 	RegisterFailHandler(Fail)
@@ -85,6 +90,15 @@ var _ = BeforeSuite(func() {
 	Expect(err).NotTo(HaveOccurred())
 	Expect(k8sClient).NotTo(BeNil())
 
+	By("starting a fake Config API")
+	configAPI = &fakeConfigAPI{}
+	server := httptest.NewTLSServer(configAPI)
+	DeferCleanup(server.Close)
+	// The Chronosphere client sends through http.DefaultTransport, so it has
+	// to trust the test server's certificate.
+	http.DefaultTransport.(*http.Transport).TLSClientConfig = server.Client().Transport.(*http.Transport).TLSClientConfig
+	Expect(os.Setenv("GATEWAY_ADDRESS", strings.TrimPrefix(server.URL, "https://"))).To(Succeed())
+	Expect(os.Setenv("API_TOKEN", "test-token")).To(Succeed())
 })
 
 var _ = AfterSuite(func() {

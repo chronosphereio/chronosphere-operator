@@ -107,7 +107,7 @@ func (r *ChronosphereClassicDashboardReconciler) Reconcile(ctx context.Context, 
 // SetupWithManager sets up the controller with the Manager.
 func (r *ChronosphereClassicDashboardReconciler) SetupWithManager(mgr ctrl.Manager) error {
 	return ctrl.NewControllerManagedBy(mgr).
-		For(&monitoringv1alpha1.ChronosphereClassicDashboard{}).
+		For(&monitoringv1alpha1.ChronosphereClassicDashboard{}, ignoreStatusWrites).
 		Complete(r)
 }
 
@@ -215,7 +215,9 @@ func (r *ChronosphereClassicDashboardReconciler) createExternalDependency(obj *m
 		Message:                 "Successfully created ChronosphereClassicDashboard with slug: " + obj.Spec.Slug,
 		LastProcessedGeneration: obj.ObjectMeta.Generation,
 	}
-	_ = r.Status().Update(ctx, obj)
+	if err := r.Status().Update(ctx, obj); err != nil {
+		return err
+	}
 
 	return nil
 }
